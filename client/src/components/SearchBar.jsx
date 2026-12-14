@@ -128,7 +128,7 @@ function SearchBar({
   onExportImage, exporting,
   onExportCode, onImportCode, onClearDeck,
   selectedTag, setSelectedTag, allTags,
-  loading, deckCount, onDrawHand, onOdds, onMyDecks
+  loading, deckCount, onDrawHand, onOdds, onMyDecks, onTournament
 }) {
   const [open, setOpen] = useState(null);
   const [memberSub, setMemberSub] = useState(false);
@@ -376,6 +376,13 @@ ${link}`));
         borderBottom: "1px solid #2d2440",
         flexWrap: "wrap",
       }}>
+        <button
+          style={{ ...BTN, borderColor: "#a8862a", color: "#f4c842", background: "#2e2614", fontWeight: 700 }}
+          onClick={() => { track('open_tournament'); onTournament(); }}
+        >
+          🏆 大賽牌組
+        </button>
+
         <button style={{ ...BTN, borderColor: "#3d3155", color: "#9b8ab0", background: "#2a2240" }} onClick={() => { track('clear_deck'); onClearDeck(); }}>🧹 清空牌組</button>
 
         <button

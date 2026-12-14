@@ -1,5 +1,5 @@
 // src/components/DeckBuilder/DeckBuilder.jsx
-import React, { useState, useRef, useMemo, useCallback, useEffect } from "react";
+import React, { useState, useRef, useMemo, useCallback, useEffect, lazy, Suspense } from "react";
 import { cardSets, allTags } from "../cardsConfig";
 import { byKey, webpUrlFromKey, parseKey } from "../../utils/imageIndex";
 import SearchBar from "../SearchBar";
@@ -14,6 +14,7 @@ import { Folder } from "lucide-react";
 import DrawHandModal from "./DrawHandModal";
 import OddsModal from "./OddsModal";
 import MyDecksModal from "./MyDecksModal";
+const TournamentView = lazy(() => import("../Tournament/TournamentView"));
 
 const folderRank = (f = "") => {
   if (/^hYS\d+$/i.test(f)) return 100;
@@ -59,6 +60,19 @@ function DeckBuilder() {
   const [showOdds, setShowOdds] = useState(false);
   const [showMyDecks, setShowMyDecks] = useState(false);
 
+  // 大賽牌組頁：用 hash 當路由（#tournament、#tournament/牌組代碼），可分享、上一頁可返回
+  const parseHash = () => {
+    const m = window.location.hash.match(/^#tournament(?:\/([A-Za-z0-9]+))?/);
+    return m ? { deck: m[1] || null } : null;
+  };
+  const [tournament, setTournament] = useState(parseHash);
+  useEffect(() => {
+    const onHash = () => setTournament(parseHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  useEffect(() => { if (tournament) setShowWelcome(false); }, [tournament]);
+
   // 拖拉分隔線
   const [cardPanelWidth, setCardPanelWidth] = useState(58); // 百分比
   const isDragging = useRef(false);
@@ -85,7 +99,8 @@ function DeckBuilder() {
       if (v === FILTER_DEFAULTS[k]) sp.delete(k); else sp.set(k, v);
     }
     const qs = sp.toString();
-    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+    // 保留 #tournament 等 hash，不然切換篩選會把大賽頁的網址洗掉
+    window.history.replaceState(null, "", (qs ? `?${qs}` : window.location.pathname) + window.location.hash);
   }, [searchTerm, filterType, filterColor, filterGrade, filterSeries, supportSubtype, filterVersion, filterEffect, selectedTag]);
 
   // ── 卡片資料（memoized，不隨 state 重算）────────────────
@@ -296,6 +311,8 @@ function DeckBuilder() {
             if (matchKey) break;
           }
         }
+        // 本站沒有這個版本的卡圖（例如特殊版エール）→ 退回同卡號的任一版本，張數才不會少
+        if (!matchKey) matchKey = Object.keys(byKey).find(k => k.startsWith(`${id}_`));
         if (!matchKey) return [];
       }
       const entry = parseKey(matchKey);
@@ -345,11 +362,21 @@ function DeckBuilder() {
   const handleImportCode = useCallback(async () => {
     setLoading(true);
     try {
+      // 可貼代碼或整個 Deck Log 網址（.../view/XXXXX）
+      const raw = shareCode.trim();
+      const urlCode = raw.match(/decklog[^/]*\/(?:[a-z]{2}\/)?view\/([A-Za-z0-9]+)/i)?.[1];
+      const code = (urlCode || raw).toUpperCase();
       let data;
-      if (shareCode.length === 5 && !shareCode.includes("-")) {
-        data = await importDecklog(shareCode);
+      if (urlCode || code.length === 5) {
+        data = await importDecklog(code);
       } else {
-        data = await loadDeck(shareCode);
+        // Deck Log 代碼現在也有 6 碼，跟本站分享代碼撞長度：先查本站，查無（404）再當 Deck Log 代碼
+        try {
+          data = await loadDeck(code);
+        } catch (e) {
+          if (!/HTTP 404/.test(e.message)) throw e;
+          data = await importDecklog(code);
+        }
       }
       setOshiCards(attachCardData(data.oshi || []));
       setDeckCards(attachCardData(data.main || data.deck || []));
@@ -435,6 +462,7 @@ function DeckBuilder() {
         onDrawHand={() => setShowDrawHand(true)}
         onOdds={() => setShowOdds(true)}
         onMyDecks={() => setShowMyDecks(true)}
+        onTournament={() => { window.location.hash = "tournament"; }}
       />
 
       {/* 主區域 */}
@@ -544,6 +572,26 @@ function DeckBuilder() {
 
       {showOdds && (
         <OddsModal deckCards={deckCards} onClose={() => setShowOdds(false)} />
+      )}
+
+      {tournament && (
+        <Suspense fallback={null}>
+          <TournamentView
+            deckCode={tournament.deck}
+            onOpenDeck={(code) => { window.location.hash = `tournament/${code}`; }}
+            onCloseDeck={() => { window.location.hash = "tournament"; }}
+            onClose={() => { window.history.pushState(null, "", window.location.pathname + window.location.search); setTournament(null); }}
+            onImport={(d) => {
+              if ((oshiCards.length || deckCards.length || energyCards.length) &&
+                  !window.confirm("要用這副大賽牌組取代目前編輯中的牌組嗎？\n（目前的牌組可以先用「我的牌組」存起來）")) return;
+              setOshiCards(attachCardData(d.oshi));
+              setDeckCards(sortDeckByType(attachCardData(d.deck)));
+              setEnergyCards(attachCardData(d.energy));
+              window.history.pushState(null, "", window.location.pathname + window.location.search);
+              setTournament(null);
+            }}
+          />
+        </Suspense>
       )}
 
       {showMyDecks && (

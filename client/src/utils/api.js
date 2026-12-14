@@ -7,7 +7,7 @@ const API_BASE =
 
 export { API_BASE };
 
-/** 五碼：官方 decklog 匯入 */
+/** 官方 Deck Log 匯入（5 碼或 6 碼） */
 export async function importDecklog(code) {
   const url = `${API_BASE}/import-decklog/${String(code).toUpperCase()}`;
   const res = await fetch(url); // 不帶 credentials / mode，避免多餘預檢
@@ -15,7 +15,7 @@ export async function importDecklog(code) {
   return res.json();
 }
 
-/** 六碼：讀取 */
+/** 本站分享代碼（6 碼）讀取 */
 export async function loadDeck(code) {
   const url = `${API_BASE}/load/${String(code).toUpperCase()}`;
   const res = await fetch(url);

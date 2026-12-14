@@ -1,5 +1,54 @@
 # HoloTCG Online 維護備忘錄
 
+## 🏆 大賽牌組（2026-12-14 新增）
+
+工具列「🏆 大賽牌組」開啟，網址 `#tournament`、單一牌組 `#tournament/牌組代碼`（可分享）。
+元件在 [client/src/components/Tournament/](client/src/components/Tournament/)，lazy load，不影響首頁載入。
+
+**資料流程**
+1. ブシナビ（官方大賽報名平台）內部 API `https://api-user.bushi-navi.com/api/user/...`
+   - **必帶 header `X-Accept-Version: v1`**，否則一律 404。hOCG 的 `game_title_id=10`。
+   - `/event/result/list?game_title_id[]=10&limit=100&offset=N` → 賽事列表（新→舊）
+   - `/event/result/detail/{event_id}` → 名次。格式有兩種：`primary_result`（一般）與 `grouped_rankings`（分組賽，如 WGP），
+     結構都是 `{組別: {team_id: {rank, team_name, team_member:[{player_name, deck_recipe_id, deck_param1(推し名)}]}}}`。
+2. Deck Log `POST https://decklog.bushiroad.com/system/app/api/view/{代碼}` → `p_list`（推し）、`list`（主牌組）、`sub_list`（吶喊），
+   每張含 `img`（例 `hBP08/hBP01-062_C_02.png`）可直接對到本站 imageIndex key（`COMMON/` → `energy`）。
+3. [fetch-tournaments.cjs](fetch-tournaments.cjs) 串起來，輸出到 `tournament-data/`（main 分支 gitignore）：
+   `index.json`（賽事＋名次＋推し卡號）、`decks-YYYY-MM.json`（該月牌組）、`cache-*.json`（續抓用快取）。
+4. GitHub Actions [tournament-data.yml](.github/workflows/tournament-data.yml) 每天台灣 03:00 增量更新，
+   force-push 到 **`tournament-data` 分支**（只留一個 commit，不會撐大 repo 歷史）。
+   前端從 `raw.githubusercontent.com/TETSUNekko/holotcgtw_online/tournament-data/` 讀（約 5 分鐘快取）。
+
+**⚠️ ブシナビ API 非公開，務必低頻率**：腳本單執行緒、每次請求間隔 ≥ 2 秒（程式內下限 1.5 秒），收到 403 會自動停止。
+不要調低間隔或平行化。若哪天 API 改版／被擋，大賽頁會顯示「讀取失敗」，但組牌功能完全不受影響。
+
+**賽事等級**（`tierOf()`，依系列名稱判斷）：S＝WGP 決勝、エクストリーマーカップ Final、Grand Stage；
+A＝エリア予選、ぐるっとツアー、トリオチャレンジ、ブルームカップDX；B＝ブルームカップ、セレクションカップ；C＝其他店賽、エントリーカップ。
+出現新的大型賽事名稱時，記得來這裡補規則。
+
+**常用指令**
+```bash
+node fetch-tournaments.cjs                    # 增量（有資料時只回頭檢查近 30 天）
+node fetch-tournaments.cjs --since=2026-06-14 # 指定起始日
+# 本機預覽：用本機資料夾取代 GitHub 上的資料
+npx http-server tournament-data -p 5180 --cors   # 另開一個終端機
+cd client && VITE_TOURNAMENT_BASE=http://localhost:5180/ npx vite
+```
+- 主辦單位通常賽後幾天才公布名次：30 天內「沒有名次」的賽事每天會重抓。
+- Deck Log 上未公開的牌組會記成 `null`，前端顯示「未公開」。
+- 本站沒有卡圖的卡，牌組畫面會提示並在匯入時略過 → 補圖流程同新彈。
+- 2026-12-15 首次回填完成：752 場、5836 副牌組、6596 次請求，約 4 小時。
+  拿全部牌組用到的卡圖版本跟本站比對，補齊 19 個缺漏版本（webp＋JSON＋R2 都補了）：
+  hEB01 特殊エール `hY01~06-001_S`（放 `energy/`）、`hEB01-001~003_OUR/_SEC`、PR 推し `hBP04-002_P` 等 7 張。
+  比對方式：把 `decks-*.json` 每張卡的 `img` 拆成「卡號＋版本」，跟 `imageIndex.json` 的 key 比，之後偶爾重跑一次即可。
+- ⚠️ `update-versions.cjs` 的 VERSION_ORDER 不認得 `_OSR/_OUR`，會把 `_SEC` 排第一（＝預設圖變了），
+  hEB01 推し已手動改回 `["_OSR.png", "_OUR.png", "_SEC.png"]`。
+
+**讀取代碼支援 6 碼 Deck Log（2026-12-15）**
+Deck Log 代碼有 5 碼也有 6 碼，本站分享代碼也是 6 碼，沒辦法靠長度分辨。
+`handleImportCode`：5 碼或 Deck Log 網址 → 直接走 Deck Log；6 碼 → 先查本站 `/load/`，404 再改查 Deck Log。
+另外 `attachCardData` 找不到指定版本時，最後會退回同卡號任一版本，不會整張被略過（以前缺圖的卡會直接消失）。
+
 ## 🚂 Railway 後端部署（2026-11-18 事故紀錄）
 
 **事故**：Railway 試用期約 9/20 到期，之後 push **不會**觸發部署也不會報錯，正式站默默停在 9/20 版，
