@@ -301,6 +301,12 @@ hSD20/21 上線後 → 163 張。
   Object.values(off).filter(c=>!s.has(c.num)).forEach(c=>console.log(c.num,c.name,c.type))'
   ```
 - 上線後 R2 補圖：`node fetch-r2-missing.cjs` → 上傳（見下方 R2 段落），這次 145 張。
+- **沿用舊彈卡圖的卡（例：hBP10 資料夾裡的 `hBP04-091_U`）也要在 R2 的新彈資料夾放一份**：
+  `fetch-r2-missing.cjs` 會把「卡號前綴資料夾有圖」的卡當成不缺而略過，所以這張要手動補，
+  直接從 `cards/hBP04/` 下載後 put 到 `cards/hBP10/`。少了它匯出也會退回抓 hBP04 的圖，補上只是讓它直接用自己資料夾的圖。
+  驗證方式：把該次 commit 新增的 webp 檔名逐一 curl `R2/cards/{folder}/{檔名}.png`，全部 200 才算補齊（這次 146 張全過）。
+- 2026-12-14 已部署 GitHub Pages，公告新增「12/14 更新內容 : hBP10「グローリー・エコー」卡表上線；部分PR卡補齊」，
+  並把 5/22、6/18、6/19 三則舊公告註解掉。
 
 ### 新彈 / 新卡圖標準流程
 ```bash
