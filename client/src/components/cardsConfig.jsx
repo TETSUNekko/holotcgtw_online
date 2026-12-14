@@ -9,6 +9,7 @@ import cardListBP06 from "../cardList_hBP06.json";
 import cardListBP07 from "../cardList_hBP07.json";
 import cardListBP08 from "../cardList_hBP08.json";
 import cardListBP09 from "../cardList_hBP09.json";
+import cardListBP10 from "../cardList_hBP10.json";
 
 import cardListSD01 from "../cardList_hSD01.json";
 import cardListSD02 from "../cardList_hSD02.json";
@@ -48,7 +49,7 @@ import cardListTwinWafer from "../cardList_TwinWafer.json";
 export const cardSets = [
   cardListEB01,
   cardListBP01, cardListBP02, cardListBP03, cardListBP04, cardListBP05,
-  cardListBP06, cardListBP07, cardListBP08, cardListBP09,
+  cardListBP06, cardListBP07, cardListBP08, cardListBP09, cardListBP10,
   cardListSD01, cardListSD02, cardListSD03, cardListSD04, cardListSD05,
   cardListSD06, cardListSD07, cardListSD08, cardListSD09, cardListSD10,
   cardListSD11, cardListSD12, cardListSD13, cardListSD14, cardListSD15,
@@ -65,7 +66,7 @@ export const allTags = [
   "畫", "歌", "酒", "鳥", "秘密結社holoX", "Gamers", "料理",
   "射手", "語言學", "Advent", "HoloWitch", "魔法", "白上的角色",
   "嬰兒", "DEV_IS", "ReGLOSS", "Justice", "食物", "香菇", "夏季", "小夜璃實驗室",
-  "FLOW GLOW", "Buzz商品", "卡埃拉的武器", "菈米的酒", "玩樂★巡遊隊！"
+  "FLOW GLOW", "Buzz商品", "卡埃拉的武器", "菈米的酒", "玩樂★巡遊隊！", "文化", "恐龍"
 
 ];
 

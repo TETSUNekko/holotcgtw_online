@@ -91,6 +91,34 @@
     "versions": ["_SY.png"]
   },
   {
+    "id": "hY01-018",
+    "type": "Energy",
+    "color": ["white"],
+    "imageFolder": "energy/",
+    "versions": ["_P.png"]
+  },
+  {
+    "id": "hY01-019",
+    "type": "Energy",
+    "color": ["white"],
+    "imageFolder": "energy/",
+    "versions": ["_P.png"]
+  },
+  {
+    "id": "hY01-020",
+    "type": "Energy",
+    "color": ["white"],
+    "imageFolder": "energy/",
+    "versions": ["_P.png"]
+  },
+  {
+    "id": "hY01-021",
+    "type": "Energy",
+    "color": ["white"],
+    "imageFolder": "energy/",
+    "versions": ["_P.png"]
+  },
+  {
     "id": "hY02-001",
     "type": "Energy",
     "color": ["green"],
@@ -294,6 +322,20 @@
     "versions": ["_P.png"]
   },
   {
+    "id": "hY03-021",
+    "type": "Energy",
+    "color": ["red"],
+    "imageFolder": "energy/",
+    "versions": ["_P.png"]
+  },
+  {
+    "id": "hY03-022",
+    "type": "Energy",
+    "color": ["red"],
+    "imageFolder": "energy/",
+    "versions": ["_P.png"]
+  },
+  {
     "id": "hY04-001",
     "type": "Energy",
     "color": ["blue"],
@@ -392,6 +434,27 @@
     "versions": ["_P.png"]
   },
   {
+    "id": "hY04-018",
+    "type": "Energy",
+    "color": ["blue"],
+    "imageFolder": "energy/",
+    "versions": ["_P.png"]
+  },
+  {
+    "id": "hY04-019",
+    "type": "Energy",
+    "color": ["blue"],
+    "imageFolder": "energy/",
+    "versions": ["_P.png"]
+  },
+  {
+    "id": "hY04-020",
+    "type": "Energy",
+    "color": ["blue"],
+    "imageFolder": "energy/",
+    "versions": ["_P.png"]
+  },
+  {
     "id": "hY05-001",
     "type": "Energy",
     "color": ["purple"],
@@ -469,6 +532,13 @@
     "versions": ["_SY.png"]
   },
   {
+    "id": "hY05-015",
+    "type": "Energy",
+    "color": ["purple"],
+    "imageFolder": "energy/",
+    "versions": ["_P.png"]
+  },
+  {
     "id": "hY06-001",
     "type": "Energy",
     "color": ["yellow"],
@@ -544,5 +614,19 @@
     "color": ["yellow"],
     "imageFolder": "energy/",
     "versions": ["_SY.png"]
+  },
+  {
+    "id": "hY06-015",
+    "type": "Energy",
+    "color": ["yellow"],
+    "imageFolder": "energy/",
+    "versions": ["_P.png"]
+  },
+  {
+    "id": "hY06-016",
+    "type": "Energy",
+    "color": ["yellow"],
+    "imageFolder": "energy/",
+    "versions": ["_P.png"]
   }
 ]

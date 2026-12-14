@@ -41,6 +41,7 @@ const TAG = {
   'FLOW': 'FLOW GLOW',                // 官方寫 #FLOW GLOW，標籤含空白，#[^\s#]+ 只切得到 FLOW
   'カエラ\'sアームズ': '卡埃拉的武器',
   'アソビ★まわり隊！': '玩樂★巡遊隊！',  // 2026-10-30 hSD20/hSD21，譯名讀自翻譯圖
+  '文化': '文化', '恐竜': '恐龍',          // 2026-12-14 hBP10，譯名讀自翻譯圖
 };
 
 // 支援卡中文譯名（角色卡會自動從既有卡表撈，支援卡沒有前例只能列表）
@@ -84,7 +85,36 @@ const NAME_ZH = {
   "ぐるぐるTIME！": "轉圈圈TIME！",
   "百灯キョーコの拡声器": "百燈響子的擴音器",
   "熱千めらの拍子木": "熱千玫拉的拍子木",
+  // hBP10 (2026-12-14，譯名讀自 hBP10-trans 翻譯圖)
+  "バトルパソコン": "戰鬥電腦",
+  "アユンダモード": "阿芸達模式",
+  "言えぬ": "不能說",
+  "お届け先（ターゲット）は――あなた、ですねっ？": "收件人(目標)－就是你吧？",
+  "皆勤賞": "全勤獎",
+  "狐族密会": "狐族密會",
+  "月曜日ちゃん": "月曜日醬",
+  "獅白杯": "獅白杯",
+  "儒烏風亭らでんの博物館巡り": "儒烏風亭螺鈿的博物館巡禮",
+  "儒烏風亭らでんの美術館巡り": "儒烏風亭螺鈿的美術館巡禮",
+  "チキン温め会場": "烤雞加熱會場",
+  "貯金箱籠城ASMR": "固守存錢筒ASMR",
+  "莉々華が作ったご飯食べられるよね？": "莉莉華做的飯可以吃對吧？",
+  "Ririka's Kitchen": "Ririka's Kitchen",
+  "獅白ぼたんのアケコン": "獅白牡丹的街機搖桿",
+  "ティラノサウルス": "暴龍",
+  "プテラノドン": "無齒翼龍",
+  "鈴鳴つづりのライフル": "鈴鳴綴的步槍",
+};
 
+// 官方與本站卡名字形不同 → 一律換成本站寫法（否則新卡對不到既有角色的譯名，卡名也會不一致）
+const NAME_ALIAS = {
+  '兎田ぺこら': '兔田ぺこら',
+  '音乃瀬奏': '音乃瀨奏',
+};
+
+// 全新角色（既有卡表沒有前例）的搜尋關鍵字：[日文, 中文（讀翻譯圖）, 英文（官方羅馬拼音）]
+const NEW_CHAR = {
+  '鈴鳴つづり': ['鈴鳴つづり', '鈴鳴綴', 'Suzunari Tsuzuri'],   // hBP10
 };
 
 const decode = s => s
@@ -118,7 +148,8 @@ const decode = s => s
     const version = file ? file.replace(num, '') : '_C';
 
     if (!byId.has(num)) {
-      const name = decode((b.match(/<p class="name">([^<]*)<\/p>/) || [])[1] || '');
+      const rawName = decode((b.match(/<p class="name">([^<]*)<\/p>/) || [])[1] || '');
+      const name = NAME_ALIAS[rawName] || rawName;
       const kind = decode((b.match(/カードタイプ<\/dt>\s*<dd>([^<]*)<\/dd>/) || [])[1] || '');
       const tagRaw = decode((b.match(/タグ<\/dt>\s*<dd>([^<]*)<\/dd>/) || [])[1] || '');
       const colorJa = (b.match(/色<\/dt>\s*<dd><img[^>]*alt="([^"]+)"/) || [])[1] || '';
@@ -215,7 +246,7 @@ const decode = s => s
       if (zh && zh !== c.name) searchKeywords.push(zh);
       else if (!zh) needTranslation.push(`${c.num}  ${c.name}  (支援卡，缺中文譯名)`);
     } else {
-      const known = nameKeywords.get(c.name);
+      const known = nameKeywords.get(c.name) || NEW_CHAR[c.name];
       searchKeywords = known ? [...known] : [c.name];
       if (!known) needTranslation.push(`${c.num}  ${c.name}  (缺中文/英文譯名)`);
     }

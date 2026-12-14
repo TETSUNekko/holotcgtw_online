@@ -281,6 +281,27 @@ hSD20/21 上線後 → 163 張。
   看到本彈資料夾裡的複製圖又會再建一筆，變成重複。`fetch-set.cjs` 已改成直接指向本彈。
   hEB01 當時留下 9 筆指向原彈的舊 entry（與正確的那 9 筆並存），已於 2026-10-30 刪除（111 → 102 筆）。
 
+### ⚠️ 新彈實戰補充（2026-12-14 hBP10「グローリー・エコー」經驗）
+
+- **官方卡名字形與本站不同 → 新卡會被誤報「缺譯名」**：官方 `兎田ぺこら`／`音乃瀬奏`，本站 `兔田ぺこら`／`音乃瀨奏`。
+  復刻卡靠卡號對得到，但**全新卡號**只能用卡名對既有譯名，字形不同就對不到，卡名也會跟既有卡不一致。
+  已在 `fetch-set.cjs` 加 `NAME_ALIAS` 在解析時統一換成本站寫法，之後遇到新的字形差異往這張表加。
+- **全新角色**改填 `fetch-set.cjs` 的 `NEW_CHAR` 表（`[日文, 中文, 英文]`），不必產出後再手改 JSON。
+  hBP10 的 `鈴鳴つづり`＝鈴鳴綴（讀翻譯圖）＝Suzunari Tsuzuri（羅馬拼音，**非官方英文名，待確認**）。
+- 新標籤 `#文化`→文化、`#恐竜`→恐龍（`fetch-set.cjs` 與 `audit-cards.cjs` 的 `TAG` 都已加，`allTags` 也已加）。
+- 主推卡 `life` 與 hBP09 一樣留空（補充包慣例）。
+- **新卡檢查要跑兩支**：`sync-cards.cjs`（decklog，抓不到主推與エール）＋ 下面這段「官方有、本站沒有的卡號」。
+  hBP10 這次 sync-cards 抓到 22 張新 PR 卡；另外用卡號比對才發現 **12 張 PR エール**
+  （`hY01-018～021`、`hY03-021/022`、`hY04-018～020`、`hY05-015`、`hY06-015/016`，官方圖在 `hPR/`、`_P` 版），
+  照慣例放 `energy/` 並寫進 `cardList_hY.json`。
+  ```bash
+  node audit-cards.cjs --refetch   # 先更新官方快取（順便更新エクストラ清單）
+  node -e 'const fs=require("fs");const off=JSON.parse(fs.readFileSync(".official-cards.json"));const s=new Set();
+  for(const f of fs.readdirSync("client/src").filter(f=>/^cardList_.*\.json$/.test(f)))for(const c of JSON.parse(fs.readFileSync("client/src/"+f)))s.add(c.id);
+  Object.values(off).filter(c=>!s.has(c.num)).forEach(c=>console.log(c.num,c.name,c.type))'
+  ```
+- 上線後 R2 補圖：`node fetch-r2-missing.cjs` → 上傳（見下方 R2 段落），這次 145 張。
+
 ### 新彈 / 新卡圖標準流程
 ```bash
 # 1. 卡表資料（新彈用這支，含主推卡與復刻卡）
