@@ -9,6 +9,7 @@
     "hBP06-090_SR@2025Live_Set": "2025Live_Set/hBP06-090_SR.webp",
     "hBP07-066_SR@2025Live_Set": "2025Live_Set/hBP07-066_SR.webp",
     "hY01-001_C@energy": "energy/hY01-001_C.webp",
+    "hY01-001_S@energy": "energy/hY01-001_S.webp",
     "hY01-002_P@energy": "energy/hY01-002_P.webp",
     "hY01-003_SY@energy": "energy/hY01-003_SY.webp",
     "hY01-004_SY@energy": "energy/hY01-004_SY.webp",
@@ -26,6 +27,7 @@
     "hY01-020_P@energy": "energy/hY01-020_P.webp",
     "hY01-021_P@energy": "energy/hY01-021_P.webp",
     "hY02-001_C@energy": "energy/hY02-001_C.webp",
+    "hY02-001_S@energy": "energy/hY02-001_S.webp",
     "hY02-002_SY@energy": "energy/hY02-002_SY.webp",
     "hY02-003_SY@energy": "energy/hY02-003_SY.webp",
     "hY02-004_P@energy": "energy/hY02-004_P.webp",
@@ -38,6 +40,7 @@
     "hY02-012_SY@energy": "energy/hY02-012_SY.webp",
     "hY02-013_SY@energy": "energy/hY02-013_SY.webp",
     "hY03-001_C@energy": "energy/hY03-001_C.webp",
+    "hY03-001_S@energy": "energy/hY03-001_S.webp",
     "hY03-002_SY@energy": "energy/hY03-002_SY.webp",
     "hY03-003_SY@energy": "energy/hY03-003_SY.webp",
     "hY03-004_SY@energy": "energy/hY03-004_SY.webp",
@@ -57,6 +60,7 @@
     "hY03-021_P@energy": "energy/hY03-021_P.webp",
     "hY03-022_P@energy": "energy/hY03-022_P.webp",
     "hY04-001_C@energy": "energy/hY04-001_C.webp",
+    "hY04-001_S@energy": "energy/hY04-001_S.webp",
     "hY04-002_SY@energy": "energy/hY04-002_SY.webp",
     "hY04-003_SY@energy": "energy/hY04-003_SY.webp",
     "hY04-004_P@energy": "energy/hY04-004_P.webp",
@@ -74,6 +78,7 @@
     "hY04-019_P@energy": "energy/hY04-019_P.webp",
     "hY04-020_P@energy": "energy/hY04-020_P.webp",
     "hY05-001_C@energy": "energy/hY05-001_C.webp",
+    "hY05-001_S@energy": "energy/hY05-001_S.webp",
     "hY05-002_SY@energy": "energy/hY05-002_SY.webp",
     "hY05-003_SY@energy": "energy/hY05-003_SY.webp",
     "hY05-004_SY@energy": "energy/hY05-004_SY.webp",
@@ -86,6 +91,7 @@
     "hY05-012_SY@energy": "energy/hY05-012_SY.webp",
     "hY05-015_P@energy": "energy/hY05-015_P.webp",
     "hY06-001_C@energy": "energy/hY06-001_C.webp",
+    "hY06-001_S@energy": "energy/hY06-001_S.webp",
     "hY06-002_SY@energy": "energy/hY06-002_SY.webp",
     "hY06-003_P@energy": "energy/hY06-003_P.webp",
     "hY06-004_SY@energy": "energy/hY06-004_SY.webp",
@@ -2412,8 +2418,14 @@
     "hBP05-080_SR_02@hEB01": "hEB01/hBP05-080_SR_02.webp",
     "hBP05-080_U_t02@hEB01": "hEB01/hBP05-080_U_t02.webp",
     "hEB01-001_OSR@hEB01": "hEB01/hEB01-001_OSR.webp",
+    "hEB01-001_OUR@hEB01": "hEB01/hEB01-001_OUR.webp",
+    "hEB01-001_SEC@hEB01": "hEB01/hEB01-001_SEC.webp",
     "hEB01-002_OSR@hEB01": "hEB01/hEB01-002_OSR.webp",
+    "hEB01-002_OUR@hEB01": "hEB01/hEB01-002_OUR.webp",
+    "hEB01-002_SEC@hEB01": "hEB01/hEB01-002_SEC.webp",
     "hEB01-003_OSR@hEB01": "hEB01/hEB01-003_OSR.webp",
+    "hEB01-003_OUR@hEB01": "hEB01/hEB01-003_OUR.webp",
+    "hEB01-003_SEC@hEB01": "hEB01/hEB01-003_SEC.webp",
     "hEB01-004_C@hEB01": "hEB01/hEB01-004_C.webp",
     "hEB01-004_SR@hEB01": "hEB01/hEB01-004_SR.webp",
     "hEB01-005_SR@hEB01": "hEB01/hEB01-005_SR.webp",
@@ -2627,6 +2639,7 @@
     "hBP03-105_P_02@hPR": "hPR/hBP03-105_P_02.webp",
     "hBP03-107_P@hPR": "hPR/hBP03-107_P.webp",
     "hBP03-112_P_02@hPR": "hPR/hBP03-112_P_02.webp",
+    "hBP04-002_P@hPR": "hPR/hBP04-002_P.webp",
     "hBP04-003_P@hPR": "hPR/hBP04-003_P.webp",
     "hBP04-008_P@hPR": "hPR/hBP04-008_P.webp",
     "hBP04-008_P_02@hPR": "hPR/hBP04-008_P_02.webp",
@@ -2699,6 +2712,7 @@
     "hBP06-093_P@hPR": "hPR/hBP06-093_P.webp",
     "hBP06-095_P@hPR": "hPR/hBP06-095_P.webp",
     "hBP06-096_P@hPR": "hPR/hBP06-096_P.webp",
+    "hBP07-001_P@hPR": "hPR/hBP07-001_P.webp",
     "hBP07-008_P@hPR": "hPR/hBP07-008_P.webp",
     "hBP07-010_P@hPR": "hPR/hBP07-010_P.webp",
     "hBP07-019_P@hPR": "hPR/hBP07-019_P.webp",
@@ -2728,6 +2742,7 @@
     "hBP07-094_P_02@hPR": "hPR/hBP07-094_P_02.webp",
     "hBP07-097_P@hPR": "hPR/hBP07-097_P.webp",
     "hBP07-100_P@hPR": "hPR/hBP07-100_P.webp",
+    "hBP08-005_P@hPR": "hPR/hBP08-005_P.webp",
     "hBP08-008_P@hPR": "hPR/hBP08-008_P.webp",
     "hBP08-012_P@hPR": "hPR/hBP08-012_P.webp",
     "hBP08-017_P@hPR": "hPR/hBP08-017_P.webp",
@@ -2750,6 +2765,10 @@
     "hBP08-085_P@hPR": "hPR/hBP08-085_P.webp",
     "hBP08-092_P@hPR": "hPR/hBP08-092_P.webp",
     "hBP08-094_P@hPR": "hPR/hBP08-094_P.webp",
+    "hBP09-001_P@hPR": "hPR/hBP09-001_P.webp",
+    "hBP09-003_P@hPR": "hPR/hBP09-003_P.webp",
+    "hBP09-005_P@hPR": "hPR/hBP09-005_P.webp",
+    "hBP09-007_P@hPR": "hPR/hBP09-007_P.webp",
     "hBP09-008_P@hPR": "hPR/hBP09-008_P.webp",
     "hBP09-009_P@hPR": "hPR/hBP09-009_P.webp",
     "hBP09-010_P@hPR": "hPR/hBP09-010_P.webp",
@@ -3341,7 +3360,8 @@
       "_SR"
     ],
     "hY01-001": [
-      "_C"
+      "_C",
+      "_S"
     ],
     "hY01-002": [
       "_P"
@@ -3392,7 +3412,8 @@
       "_P"
     ],
     "hY02-001": [
-      "_C"
+      "_C",
+      "_S"
     ],
     "hY02-002": [
       "_SY"
@@ -3428,7 +3449,8 @@
       "_SY"
     ],
     "hY03-001": [
-      "_C"
+      "_C",
+      "_S"
     ],
     "hY03-002": [
       "_SY"
@@ -3485,7 +3507,8 @@
       "_P"
     ],
     "hY04-001": [
-      "_C"
+      "_C",
+      "_S"
     ],
     "hY04-002": [
       "_SY"
@@ -3536,7 +3559,8 @@
       "_P"
     ],
     "hY05-001": [
-      "_C"
+      "_C",
+      "_S"
     ],
     "hY05-002": [
       "_SY"
@@ -3572,7 +3596,8 @@
       "_P"
     ],
     "hY06-001": [
-      "_C"
+      "_C",
+      "_S"
     ],
     "hY06-002": [
       "_SY"
@@ -5431,6 +5456,7 @@
       "_OUR"
     ],
     "hBP04-002": [
+      "_P",
       "_OSR",
       "_OUR"
     ],
@@ -6793,6 +6819,7 @@
       "_SR"
     ],
     "hBP07-001": [
+      "_P",
       "_OSR",
       "_OUR"
     ],
@@ -7295,6 +7322,7 @@
       "_OUR"
     ],
     "hBP08-005": [
+      "_P",
       "_SEC",
       "_OSR",
       "_OUR"
@@ -7764,6 +7792,7 @@
       "_C_03"
     ],
     "hBP09-001": [
+      "_P",
       "_OSR",
       "_OUR"
     ],
@@ -7773,6 +7802,7 @@
       "_OUR"
     ],
     "hBP09-003": [
+      "_P",
       "_SEC",
       "_OSR",
       "_OUR"
@@ -7783,6 +7813,7 @@
       "_OUR"
     ],
     "hBP09-005": [
+      "_P",
       "_OSR",
       "_OUR"
     ],
@@ -7792,6 +7823,7 @@
       "_OUR"
     ],
     "hBP09-007": [
+      "_P",
       "_OSR",
       "_OUR"
     ],
@@ -8560,13 +8592,19 @@
       "_SR"
     ],
     "hEB01-001": [
-      "_OSR"
+      "_SEC",
+      "_OSR",
+      "_OUR"
     ],
     "hEB01-002": [
-      "_OSR"
+      "_SEC",
+      "_OSR",
+      "_OUR"
     ],
     "hEB01-003": [
-      "_OSR"
+      "_SEC",
+      "_OSR",
+      "_OUR"
     ],
     "hEB01-004": [
       "_C",

@@ -8,7 +8,7 @@
     "color": ["red"],
     "searchKeywords": ["ときのそら", "時乃空", "Tokino Sora"],
     "skillType": "",
-    "versions": ["_OSR.png"],
+    "versions": ["_OSR.png", "_OUR.png", "_SEC.png"],
     "tags": "",
     "grade": ""
   },
@@ -21,7 +21,7 @@
     "color": ["blue"],
     "searchKeywords": ["宝鐘マリン", "寶鐘瑪琳", "Houshou Marin"],
     "skillType": "",
-    "versions": ["_OSR.png"],
+    "versions": ["_OSR.png", "_OUR.png", "_SEC.png"],
     "tags": "",
     "grade": ""
   },
@@ -34,7 +34,7 @@
     "color": ["yellow"],
     "searchKeywords": ["博衣こより", "博衣小夜璃", "博衣可佑理", "Hakui Koyori"],
     "skillType": "",
-    "versions": ["_OSR.png"],
+    "versions": ["_OSR.png", "_OUR.png", "_SEC.png"],
     "tags": "",
     "grade": ""
   },
