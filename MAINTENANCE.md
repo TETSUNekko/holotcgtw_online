@@ -44,6 +44,10 @@ cd client && VITE_TOURNAMENT_BASE=http://localhost:5180/ npx vite
 - ⚠️ `update-versions.cjs` 的 VERSION_ORDER 不認得 `_OSR/_OUR`，會把 `_SEC` 排第一（＝預設圖變了），
   hEB01 推し已手動改回 `["_OSR.png", "_OUR.png", "_SEC.png"]`。
 
+**搜尋框**（2026-12-15 修）：比對選手名、ブシナビ推し名、賽事名、店家，以及推し卡的 `searchKeywords`
+（只取 30 字以內的，排除效果文字）。原本只比日文／中文名，打 moona、kaela 會查不到。
+注意 searchKeywords 的英文名不一定在第 3 個（例如 Koyori 有兩個中文譯名），所以不能用固定位置取。
+
 **讀取代碼支援 6 碼 Deck Log（2026-12-15）**
 Deck Log 代碼有 5 碼也有 6 碼，本站分享代碼也是 6 碼，沒辦法靠長度分辨。
 `handleImportCode`：5 碼或 Deck Log 網址 → 直接走 Deck Log；6 碼 → 先查本站 `/load/`，404 再改查 Deck Log。

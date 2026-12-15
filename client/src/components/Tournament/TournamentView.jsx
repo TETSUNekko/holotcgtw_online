@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { webpUrlFromKey } from "../../utils/imageIndex";
 import { track } from "../../utils/track";
-import { loadIndex, loadDeck, TIERS, PREF, zhName, keyFor, fmtDate } from "./tournamentData";
+import { loadIndex, loadDeck, TIERS, PREF, zhName, cardById, keyFor, fmtDate } from "./tournamentData";
 
 const C = {
   bg: "#15111f", panel: "#1e1830", panel2: "#251d3a", border: "#2d2440", border2: "#3d3155",
@@ -252,7 +252,8 @@ export default function TournamentView({ deckCode, onOpenDeck, onCloseDeck, onCl
     const since = period === "all" ? 0 : Date.now() - Number(period) * 86400000;
     const kw = q.trim().toLowerCase();
     const evOk = ev => tiers.includes(ev.tier) && new Date(ev.date).getTime() >= since && ev.players >= minPlayers;
-    const entryText = e => `${e.m.n} ${e.m.on} ${e.m.o ? zhName(e.m.o) : ""} ${e.ev.title} ${e.ev.organizer}`.toLowerCase();
+    // 推し名：日文／中文／英文（searchKeywords 中的名字，排除長的效果文字），讓 moona、kaela 這類英文也搜得到
+    const entryText = e => `${e.m.n} ${e.m.on} ${e.m.o ? (cardById(e.m.o)?.searchKeywords || []).filter(k => k.length <= 30).join(" ") : ""} ${e.ev.title} ${e.ev.organizer}`.toLowerCase();
     const base = allEntries.filter(e => evOk(e.ev) && (!kw || entryText(e).includes(kw)));
     const entries = oshiFilter ? base.filter(e => (e.m.o || e.m.on) === oshiFilter) : base;
     const evIds = new Set(entries.map(e => e.ev.id));
