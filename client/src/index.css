@@ -46,3 +46,14 @@ button {
 
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+/* 顏色篩選：已選顏色的色點緩慢呼吸發光 */
+@keyframes colorDotPulse {
+  0%, 100% { box-shadow: 0 0 4px 0 var(--dot-glow); }
+  50%      { box-shadow: 0 0 10px 3px var(--dot-glow); }
+}
+.color-dot-pulse { animation: colorDotPulse 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .color-dot-pulse { animation: none; } }
+
+/* 左側選單頭像：hover 晃一下 */
+@keyframes sidenavWiggle { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-8deg) } 75% { transform: rotate(8deg) } }
+.sidenav-logo:hover { animation: sidenavWiggle .5s ease-in-out; }

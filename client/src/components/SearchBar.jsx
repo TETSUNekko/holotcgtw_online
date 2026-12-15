@@ -96,6 +96,26 @@ function PortalDropdown({ anchorRef, open, children, alignRight = false }) {
   );
 }
 
+// 顏色篩選用的色點（全部顏色＝彩虹、無色＝灰色虛線圈）
+const COLOR_HEX = { red: "#ef4444", white: "#f1f5f9", blue: "#3b82f6", green: "#22c55e", yellow: "#facc15", purple: "#a855f7", colorless: "#9ca3af" };
+function ColorDot({ color, active, hover, size = 11 }) {
+  const hex = COLOR_HEX[color];
+  const bg = color === "全部顏色"
+    ? "conic-gradient(#ef4444,#facc15,#22c55e,#3b82f6,#a855f7,#ef4444)"
+    : color === "colorless" ? "transparent" : hex;
+  const glow = hex || "#c084fc";
+  return (
+    <span className={active ? "color-dot-pulse" : undefined} style={{
+      display: "inline-block", width: size, height: size, borderRadius: "50%", flexShrink: 0,
+      background: bg, border: color === "colorless" ? `2px dashed ${hex}` : "none", boxSizing: "border-box",
+      "--dot-glow": glow,
+      boxShadow: hover || active ? `0 0 8px 1px ${glow}` : `0 0 3px ${glow}66`,
+      transform: hover ? "scale(1.35)" : "scale(1)",
+      transition: "transform .18s ease, box-shadow .18s ease",
+    }} />
+  );
+}
+
 function DItem({ onClick, children, active }) {
   const [hover, setHover] = useState(false);
   return (
@@ -110,7 +130,7 @@ function DItem({ onClick, children, active }) {
         whiteSpace: "nowrap",
       }}
     >
-      {children}
+      {typeof children === "function" ? children(hover) : children}
     </div>
   );
 }
@@ -128,7 +148,8 @@ function SearchBar({
   onExportImage, exporting,
   onExportCode, onImportCode, onClearDeck,
   selectedTag, setSelectedTag, allTags,
-  loading, deckCount, onDrawHand, onOdds, onMyDecks, onTournament
+  loading, deckCount, onDrawHand, onOdds, onMyDecks, onTournament, onMeta, onRules,
+  showMeta = true, // 版權／意見回饋／翻譯圖：桌機版已移到左側選單，只有手機版顯示
 }) {
   const [open, setOpen] = useState(null);
   const [memberSub, setMemberSub] = useState(false);
@@ -266,11 +287,18 @@ ${link}`));
         {/* 顏色 */}
         <div ref={refs.color} style={{ flexShrink: 0 }}>
           <div style={filterColor !== "全部顏色" ? CHIP_ON : CHIP} onClick={() => toggle("color")}>
+            {filterColor !== "全部顏色" && <ColorDot color={filterColor} size={9} />}
             {colorMap[filterColor] || filterColor} <span style={{ fontSize: "10px", opacity: 0.6 }}>▾</span>
           </div>
           <PortalDropdown anchorRef={refs.color} open={open === "color"}>
             {[["全部顏色","全部顏色"],["red","紅"],["white","白"],["blue","藍"],["green","綠"],["yellow","黃"],["purple","紫"],["colorless","無色"]].map(([v,l]) => (
-              <DItem key={v} onClick={() => { setFilterColor(v); track('filter_color', {value:v}); close(); }} active={filterColor === v}>{l}</DItem>
+              <DItem key={v} onClick={() => { setFilterColor(v); track('filter_color', {value:v}); close(); }} active={filterColor === v}>
+                {hover => (
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+                    <ColorDot color={v} active={filterColor === v} hover={hover} />{l}
+                  </span>
+                )}
+              </DItem>
             ))}
           </PortalDropdown>
         </div>
@@ -364,9 +392,11 @@ ${link}`));
         <div style={{ flex: 1 }} />
 
         {/* 版權 */}
+        {showMeta && (
         <span style={{ fontSize: "11px", color: "#c9b8e0", flexShrink: 0 }}>
           © 2016 COVER Corp.
         </span>
+        )}
       </div>
 
       {/* Row 2 — 操作列 */}
@@ -376,12 +406,31 @@ ${link}`));
         borderBottom: "1px solid #2d2440",
         flexWrap: "wrap",
       }}>
+        {/* 桌機版改由左側選單進入，只有手機版顯示這顆 */}
+        {onTournament && (
         <button
           style={{ ...BTN, borderColor: "#a8862a", color: "#f4c842", background: "#2e2614", fontWeight: 700 }}
           onClick={() => { track('open_tournament'); onTournament(); }}
         >
           🏆 大賽牌組
         </button>
+        )}
+        {onMeta && (
+        <button
+          style={{ ...BTN, borderColor: "#6b3fa0", color: "#c084fc", background: "#2d1e40", fontWeight: 700 }}
+          onClick={() => { track('open_meta'); onMeta(); }}
+        >
+          📊 環境分析
+        </button>
+        )}
+        {onRules && (
+        <button
+          style={{ ...BTN, borderColor: "#3b6ea8", color: "#7cb8f0", background: "#16263a", fontWeight: 700 }}
+          onClick={() => { track('open_rules'); onRules(); }}
+        >
+          📖 規則 Q&A
+        </button>
+        )}
 
         <button style={{ ...BTN, borderColor: "#3d3155", color: "#9b8ab0", background: "#2a2240" }} onClick={() => { track('clear_deck'); onClearDeck(); }}>🧹 清空牌組</button>
 
@@ -441,6 +490,7 @@ ${link}`));
           {loading ? "讀取中..." : "📥 讀取代碼"}
         </button>
         <div style={{ flex: 1 }} />
+        {showMeta && (<>
         <a href="https://mail.google.com/mail/?view=cm&fs=1&to=holotcgtw.feedback@gmail.com&su=HoloTCG意見回饋&body=請在此填寫你的意見～"
           target="_blank" rel="noopener noreferrer"
           style={{ fontSize: "12px", color: "#c9b8e0", textDecoration: "underline" }}>意見回饋</a>
@@ -448,6 +498,7 @@ ${link}`));
         <a href="https://www.facebook.com/HoONeko"
           target="_blank" rel="noopener noreferrer"
           style={{ fontSize: "12px", color: "#c9b8e0", textDecoration: "underline" }}>翻譯圖：鳳凰貓</a>
+        </>)}
       </div>
     </div>
   );

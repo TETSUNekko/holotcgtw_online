@@ -44,6 +44,61 @@ cd client && VITE_TOURNAMENT_BASE=http://localhost:5180/ npx vite
 - ⚠️ `update-versions.cjs` 的 VERSION_ORDER 不認得 `_OSR/_OUR`，會把 `_SEC` 排第一（＝預設圖變了），
   hEB01 推し已手動改回 `["_OSR.png", "_OUR.png", "_SEC.png"]`。
 
+**📖 規則 Q&A**（2026-12-15 新增，`#rules`、`#rules/搜尋字`）：[RulesView.jsx](client/src/components/Tournament/RulesView.jsx)，
+資料由 [fetch-qa.cjs](fetch-qa.cjs) 抓官方網站，輸出 `tournament-data/qa.json`（跟大賽資料同一個分支）。
+- 來源：規則類 `/rules/question/faq/`（一頁，依 `<h3>` 分 4 類）＋卡片類 `/cardlist/?id=N&faq`
+  （從 `/rules/question/card?ex=彈數` 取得「有 Q&A 的卡」清單，同卡號不同版本只抓一頁；同一條 Q&A 依編號去重）。
+- **不要碰 `/rules/question/search/`**：那是有 reCAPTCHA 的搜尋表單，空搜尋也拿不到結果。
+- 全部抓一次約 530 次請求、20 分鐘（間隔 2 秒，403／429 自動停止）。workflow 每週（UTC 週日）跑一次，
+  手動執行 workflow 時勾「qa」可強制更新；Q&A 抓失敗不影響大賽資料推送（`continue-on-error`）。
+- **中日切換**：右上「中文／日本語」（存 localStorage `rulesLang`，預設中文）；每條另有「看日文原文／看中文翻譯」單條切換。
+  頁面標語寫明「中文為本站翻譯，以官方日文原文為準」。相關卡顯示本站中文卡名＋卡圖，
+  **點卡片開放大圖**（共用組牌頁的 ZoomModal：卡圖＋翻譯圖，←→／方向鍵切換同一條的其他相關卡，Esc 關閉），
+  搜尋框右側 ✕ 一鍵清除；上方「官方規則文件」連結名稱跟著語言切換（中文／日文擇一顯示）；搜尋可用中文或日文內容、
+  中文卡名（`nameIndex` 比對 searchKeywords）、卡號、Q 編號、中文術語（`GLOSSARY` 對應日文）。
+- **中文翻譯**存在 repo 根目錄 [qa-zh.json](qa-zh.json)（`{Q編號: {h, q, a}}`，2026-12-15 由 Claude 全部 816 條翻完）。
+  `h` 是翻譯當時官方原文的 hash（忽略空白）。fetch-qa 抓完會用它合併：hash 相同 → 附上 `zh`；
+  **官方改了原文** → 標 `zhStale`，頁面顯示「官方原文已更新，譯文待更新」並仍可看日文；沒翻過的新 Q&A 顯示「尚未翻譯」＋日文。
+- **補翻新 Q&A 的流程**（每週有新 Q&A 時）：
+  1. 先讓 workflow 抓好最新 `qa.json`（或本機 `node fetch-qa.cjs`），放在 `tournament-data/qa.json`
+  2. `node qa-translate-prep.cjs <暫存資料夾>` → 只挑「未翻／原文已變」的，每 40 條切一個 `in-NN.txt`（卡名已替換成本站中文名）
+  3. 翻譯成 `out-<起始Q編號>.jsonl`，一行一條 `{"no":N,"q":"…","a":"…"}`
+  4. `node qa-translate-merge.cjs <暫存資料夾>` → 寫回 `qa-zh.json` 並更新本機 `qa.json`，最後 commit `qa-zh.json`
+- **翻譯用語**（跟本站卡片翻譯一致）：ホロメン→成員、推しホロメン→主推成員、推しスキル→主推技能、推しステージスキル→主推舞台技能、
+  アーツ→藝能、エール→聲援、アーカイブ→存檔區／放進存檔區、**ホロパワー→holo之力**、コラボ→聯動、ブルーム／Bloom→開花、
+  ギフト→贈禮、センター／コラボ／バック→中心／聯動／後備、ダウン→擊倒、ライフ→生命、お休み→休息、バトンタッチ→交棒、
+  特殊ダメージ→特殊傷害、マスコット→吉祥物、ツール→道具、ファン→粉絲、エクストラ→Extra、チェックタイミング→檢查時機。
+  技能／藝能名「」內保留官方日文；沒有本站中文名的支援卡（例〈凸待ち〉〈ホロキャップ〉）保留日文。
+  ⚠️ 部分卡的 searchKeywords 中文欄放的是效果文字（hBP01-030/031、hBP01-113/116/117/120/121/126、hBP02-080/085/097），
+  prep 與 `cardLabel` 都用 `okName` 擋掉，改用日文名。
+- 解析靠官方 HTML class：`qa-List_Item`、`qa-List_Ttl`（Q編號＋日期）、`qa-List_Txt-Q/-A`、`relation`（関連カード）。
+  官方改版導致抓到 0 條時先檢查這幾個 class。`node -e "require('./fetch-qa.cjs').parseQA(html)"` 可離線測試。
+- 官方規則文件（規則書、構築規則、勘誤、違規處理、玩家指南）只放連結到官方頁面，不轉載 PDF。
+
+**📊 環境分析**（2026-12-15 新增，`#meta`、`#meta/推し卡號`）：[MetaView.jsx](client/src/components/Tournament/MetaView.jsx)，
+統計邏輯在 [metaStats.js](client/src/components/Tournament/metaStats.js)（純函式，可以直接用 node import 驗算）。
+共用樣式／卡圖縮圖抽到 `tourUi.jsx`，大賽頁和環境分析頁都從那裡 import。
+- 雜訊過濾：只算 16 人以上賽事（可切 32）；卡片統計以 Deck Log 代碼去重（同副牌連打多場只算一次）；
+  獨立牌組 < 10 副的推し不做卡片統計；卡片依卡號合併不分版本。
+- 分級門檻：核心 ≥ 80%、常用 ≥ 40%、彈性＝其餘全部列出（`TIER_CORE`／`TIER_COMMON`，頁面說明文字會自動帶入）。
+- 卡片下方已有平均張數，所以不顯示 ×N；代表牌組功能使用者覺得不需要，已移除。
+- 每週使用率走勢圖使用者覺得不需要，已移除。
+- 頁首有「資料僅供參考」聲明（日本環境、不代表最強構築）。
+- 2026-12-15 驗算：近 30 天 Moona 145 副，核心卡 hBP09-059 採用率頁面與 node 獨立計算都是 100%；吶喊平均 20.00 張。
+- 卡名用 `cardLabel()`：成員＝中文名＋階級；支援卡的 searchKeywords 是 [英文類別, 日文類別, 日文名, 中文名]，
+  不能用 `zhName()`（會拿到「イベント」），沒有中文名時退回日文名。
+- 從環境分析點「看牌組」會跳到 `#tournament/代碼`，關閉後透過 `deckReturnHash` 回到原本的分析頁。
+
+**左側選單**（2026-12-15 新增）：[SideNav.jsx](client/src/components/SideNav.jsx)，桌機版固定在最左邊（寬 76px，`SIDENAV_WIDTH`），
+切換「組牌／大賽牌組／環境分析／規則 Q&A」，新頁面加在 `ITEMS`。手機版改用工具列按鈕（`onTournament`／`onMeta`／`onRules`）。大賽頁的 fixed 外框用 `left` 讓出選單寬度。
+手機版（寬 < 620）不顯示選單，改用工具列的「🏆 大賽牌組」按鈕（桌機版這顆按鈕隱藏）。
+選單底部：💬 意見回饋、🎨 翻譯圖（鳳凰貓）、ℹ️ 關於（彈出面板：最後更新日＝`changelog` 最後一筆的日期、免責聲明、版權、資料來源連結 `SOURCES`），最下面小字 © 2016 COVER Corp.。
+桌機版工具列原本的「意見回饋／翻譯圖／© 2016」已隱藏（`SearchBar` 的 `showMeta`），手機版照舊顯示。
+選單頂端頭像直接用 `public/favicon.png`（紅蘿蔔），hover 晃動的動畫在 `index.css` 的 `.sidenav-logo`。
+
+**顏色篩選色點**（2026-12-15）：`SearchBar.jsx` 的 `ColorDot`（`COLOR_HEX` 定義色碼），全部顏色＝彩虹、無色＝灰色虛線圈；
+hover 放大發光，已選顏色呼吸閃爍（`index.css` 的 `.color-dot-pulse`，系統開啟「減少動態效果」時自動關閉）。
+
 **推し使用率圖**（2026-12-15 改版）：列出全部推し，放在固定高度 520px 的捲動區（約 7 列），
 卡圖 48px 寬；不再用「顯示全部／收合」，避免展開後頁面變很長。頁面最大寬度 1280px。
 

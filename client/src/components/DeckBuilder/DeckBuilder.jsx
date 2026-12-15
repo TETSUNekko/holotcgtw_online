@@ -14,7 +14,10 @@ import { Folder } from "lucide-react";
 import DrawHandModal from "./DrawHandModal";
 import OddsModal from "./OddsModal";
 import MyDecksModal from "./MyDecksModal";
+import SideNav, { SIDENAV_WIDTH } from "../SideNav";
 const TournamentView = lazy(() => import("../Tournament/TournamentView"));
+const MetaView = lazy(() => import("../Tournament/MetaView"));
+const RulesView = lazy(() => import("../Tournament/RulesView"));
 
 const folderRank = (f = "") => {
   if (/^hYS\d+$/i.test(f)) return 100;
@@ -65,13 +68,26 @@ function DeckBuilder() {
     const m = window.location.hash.match(/^#tournament(?:\/([A-Za-z0-9]+))?/);
     return m ? { deck: m[1] || null } : null;
   };
+  // 環境分析頁：#meta、#meta/推し卡號
+  const parseMeta = () => {
+    const m = window.location.hash.match(/^#meta(?:\/([A-Za-z0-9-]+))?/);
+    return m ? { oshi: m[1] || null } : null;
+  };
+  // 規則 Q&A：#rules、#rules/搜尋字（例 #rules/hBP01-065）
+  const parseRules = () => {
+    const m = window.location.hash.match(/^#rules(?:\/(.+))?/);
+    return m ? { q: m[1] ? decodeURIComponent(m[1]) : "" } : null;
+  };
   const [tournament, setTournament] = useState(parseHash);
+  const [meta, setMeta] = useState(parseMeta);
+  const [rules, setRules] = useState(parseRules);
+  const deckReturnHash = useRef(null); // 從環境分析點開牌組時，關閉後回到原本的分析頁
   useEffect(() => {
-    const onHash = () => setTournament(parseHash());
+    const onHash = () => { setTournament(parseHash()); setMeta(parseMeta()); setRules(parseRules()); };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
-  useEffect(() => { if (tournament) setShowWelcome(false); }, [tournament]);
+  useEffect(() => { if (tournament || meta || rules) setShowWelcome(false); }, [tournament, meta, rules]);
 
   // 拖拉分隔線
   const [cardPanelWidth, setCardPanelWidth] = useState(58); // 百分比
@@ -431,9 +447,17 @@ function DeckBuilder() {
   )), [allCards]);
 
   // ── Render ────────────────────────────────────────────────
+  const goPage = (page) => {
+    if (page === "tournament" || page === "meta" || page === "rules") window.location.hash = page;
+    else { window.history.pushState(null, "", window.location.pathname + window.location.search); setTournament(null); setMeta(null); setRules(null); }
+  };
+
   return (
+    <div style={{ display: "flex", height: "100vh", maxHeight: "100vh", background: "#1a1625" }}>
+    {/* 左側選單（桌機） */}
+    {!isMobile && <SideNav active={tournament ? "tournament" : meta ? "meta" : rules ? "rules" : "builder"} onNavigate={goPage} />}
     <div style={{
-      display: "flex", flexDirection: "column",
+      display: "flex", flexDirection: "column", flex: 1, minWidth: 0,
       height: "100vh", maxHeight: "100vh",
       background: "#1a1625",
     }}>
@@ -462,7 +486,10 @@ function DeckBuilder() {
         onDrawHand={() => setShowDrawHand(true)}
         onOdds={() => setShowOdds(true)}
         onMyDecks={() => setShowMyDecks(true)}
-        onTournament={() => { window.location.hash = "tournament"; }}
+        onTournament={isMobile ? () => goPage("tournament") : undefined}
+        onMeta={isMobile ? () => goPage("meta") : undefined}
+        onRules={isMobile ? () => goPage("rules") : undefined}
+        showMeta={isMobile}
       />
 
       {/* 主區域 */}
@@ -578,9 +605,13 @@ function DeckBuilder() {
         <Suspense fallback={null}>
           <TournamentView
             deckCode={tournament.deck}
+            left={isMobile ? 0 : SIDENAV_WIDTH}
             onOpenDeck={(code) => { window.location.hash = `tournament/${code}`; }}
-            onCloseDeck={() => { window.location.hash = "tournament"; }}
-            onClose={() => { window.history.pushState(null, "", window.location.pathname + window.location.search); setTournament(null); }}
+            onCloseDeck={() => {
+              const back = deckReturnHash.current; deckReturnHash.current = null;
+              window.location.hash = back || "tournament";
+            }}
+            onClose={() => goPage("builder")}
             onImport={(d) => {
               if ((oshiCards.length || deckCards.length || energyCards.length) &&
                   !window.confirm("要用這副大賽牌組取代目前編輯中的牌組嗎？\n（目前的牌組可以先用「我的牌組」存起來）")) return;
@@ -590,6 +621,28 @@ function DeckBuilder() {
               window.history.pushState(null, "", window.location.pathname + window.location.search);
               setTournament(null);
             }}
+          />
+        </Suspense>
+      )}
+
+      {meta && (
+        <Suspense fallback={null}>
+          <MetaView
+            oshi={meta.oshi}
+            left={isMobile ? 0 : SIDENAV_WIDTH}
+            onOpenOshi={(id) => { window.location.hash = `meta/${id}`; }}
+            onBack={() => { window.location.hash = "meta"; }}
+            onOpenDeck={(code) => { deckReturnHash.current = window.location.hash.slice(1); window.location.hash = `tournament/${code}`; }}
+          />
+        </Suspense>
+      )}
+
+      {rules && (
+        <Suspense fallback={null}>
+          <RulesView
+            query={rules.q}
+            left={isMobile ? 0 : SIDENAV_WIDTH}
+            onQuery={(q) => { window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#rules${q ? `/${encodeURIComponent(q)}` : ""}`); }}
           />
         </Suspense>
       )}
@@ -605,6 +658,7 @@ function DeckBuilder() {
           onClose={() => setShowMyDecks(false)}
         />
       )}
+    </div>
     </div>
   );
 }

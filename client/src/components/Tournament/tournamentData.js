@@ -16,6 +16,8 @@ function getJson(file) {
   return cache[file];
 }
 export const loadIndex = () => getJson("index.json");
+// 一次載入一個月的全部牌組（環境分析用）
+export const loadMonth = ym => getJson(`decks-${ym}.json`).catch(() => ({}));
 export async function loadDeck(code, date) {
   const decks = await getJson(`decks-${date.slice(0, 7)}.json`);
   return decks[code] || null;
@@ -42,6 +44,20 @@ export function cardById(id) {
   }
   return cardInfo.get(id);
 }
+// 卡片顯示名稱：成員＝中文名＋階級（例「AZKi 1st」）；支援卡＝中文名（沒有中文就用日文原名）
+const isZh = t => typeof t === "string" && /[\u4e00-\u9fff]/.test(t) && !/[\u3040-\u30ff]/.test(t);
+export function cardLabel(id) {
+  const c = cardById(id);
+  if (!c) return id;
+  const kw = c.searchKeywords || [];
+  // 名稱欄偶爾是效果文字（例 hBP01-030 IRyS、hBP01-116 うぱお 的「藝能傷害+」），這種改用日文原名
+  const ok = n => n && n.length <= 14 && !/[，。:：]/.test(n) && !/傷害[+\-]|加入手牌/.test(n);
+  if (c.type === "Support") return isZh(kw[3]) && ok(kw[3]) ? kw[3] : c.name;
+  const nm = ok(kw[1]) ? kw[1] : c.name;
+  if (c.type === "Member") return `${nm}${c.grade ? ` ${c.grade}` : ""}`;
+  return nm;
+}
+
 export function zhName(id, fallback = "") {
   const c = cardById(id);
   return c?.searchKeywords?.[1] || c?.name || fallback || id;

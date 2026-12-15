@@ -1,10 +1,16 @@
 # 每天從ブシナビ / Deck Log 抓新的大賽結果，推到 tournament-data 分支（前端從 raw.githubusercontent 讀）
+# 官方 Q&A（qa.json）每週更新一次（UTC 週日＝台灣週一 03:00），手動執行時可勾選「qa」強制更新
 name: 大賽資料更新
 
 on:
   schedule:
     - cron: "0 19 * * *" # 台灣時間每天 03:00
   workflow_dispatch:
+    inputs:
+      qa:
+        description: "同時更新官方 Q&A"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,6 +40,15 @@ jobs:
 
       - name: 抓取新賽事
         run: node fetch-tournaments.cjs
+
+      - name: 抓取官方 Q&A（每週一次）
+        if: github.event_name == 'schedule' || inputs.qa
+        continue-on-error: true
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" != "7" ]; then
+            echo "今天不是週日（UTC），略過 Q&A"; exit 0
+          fi
+          node fetch-qa.cjs
 
       - name: 推送到 tournament-data 分支
         working-directory: tournament-data
