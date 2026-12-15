@@ -50,7 +50,6 @@ function TierBadge({ tier }) {
 
 // ── 推し使用率 ─────────────────────────────────────────────
 function UsageChart({ entries, oshiFilter, setOshiFilter }) {
-  const [showAll, setShowAll] = useState(false);
   const rows = useMemo(() => {
     const m = new Map();
     for (const e of entries) {
@@ -66,43 +65,40 @@ function UsageChart({ entries, oshiFilter, setOshiFilter }) {
   const total = rows.reduce((s, r) => s + r.n, 0);
   if (!total) return null;
   const max = rows[0].n;
-  const shown = showAll ? rows : rows.slice(0, 10);
 
+  // 全部推し列在固定高度的捲動區（約 7 列），不再用「顯示全部／收合」把頁面撐長
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 12, padding: "14px 16px", marginBottom: 16 }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
-        <span style={{ fontWeight: 700, color: C.text }}>推し使用率</span>
-        <span style={{ fontSize: 12, color: C.sub }}>共 {total} 副入賞牌組・點選推し可篩選</span>
+        <span style={{ fontWeight: 700, fontSize: 17, color: C.text }}>推し使用率</span>
+        <span style={{ fontSize: 13, color: C.sub }}>共 {total} 副入賞牌組・{rows.length} 種推し・點選推し可篩選</span>
       </div>
-      <div style={{ display: "grid", gap: 6 }}>
-        {shown.map(r => {
+      <div className="tour-usage-scroll" style={{ display: "grid", gap: 6, maxHeight: 520, overflowY: "auto", paddingRight: 6 }}>
+        {rows.map((r, i) => {
           const active = oshiFilter === r.key;
           return (
             <div key={r.key} onClick={() => setOshiFilter(active ? null : r.key)}
-              style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", padding: "3px 6px", borderRadius: 8,
+              style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer", padding: "4px 8px", borderRadius: 8,
                 background: active ? `${C.accent}22` : "transparent", outline: active ? `1px solid ${C.accent}` : "none" }}>
-              {r.card ? <CardThumb cardNumber={r.card} size={26} /> : <div style={{ width: 26 }} />}
-              <div style={{ width: 130, fontSize: 13, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={`${r.name} ${r.card || ""}`}>
+              <div style={{ width: 22, textAlign: "right", fontSize: 13, color: C.sub, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{i + 1}</div>
+              {r.card ? <CardThumb cardNumber={r.card} size={48} /> : <div style={{ width: 48, flexShrink: 0 }} />}
+              <div style={{ width: 170, fontSize: 15, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flexShrink: 0 }} title={`${r.name} ${r.card || ""}`}>
                 {r.name}
-                {r.card && <div style={{ fontSize: 10, color: C.sub }}>{r.card}</div>}
+                {r.card && <div style={{ fontSize: 12, fontWeight: 400, color: C.sub }}>{r.card}</div>}
               </div>
-              <div style={{ flex: 1, height: 14, background: C.panel2, borderRadius: 7, overflow: "hidden" }}>
-                <div style={{ width: `${(r.n / max) * 100}%`, height: "100%", borderRadius: 7,
+              <div style={{ flex: 1, height: 18, background: C.panel2, borderRadius: 9, overflow: "hidden" }}>
+                <div style={{ width: `${(r.n / max) * 100}%`, height: "100%", borderRadius: 9,
                   background: "linear-gradient(90deg,#7c3aed,#c084fc)" }} />
               </div>
-              <div style={{ width: 120, textAlign: "right", fontSize: 12, color: C.sub, fontVariantNumeric: "tabular-nums" }}>
-                <b style={{ color: C.text }}>{((r.n / total) * 100).toFixed(1)}%</b>（{r.n}）
+              <div style={{ width: 150, textAlign: "right", fontSize: 14, color: C.sub, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
+                <b style={{ color: C.text, fontSize: 15 }}>{((r.n / total) * 100).toFixed(1)}%</b>（{r.n}）
                 {r.wins > 0 && <span style={{ color: C.gold }}> 🏆{r.wins}</span>}
               </div>
             </div>
           );
         })}
       </div>
-      {rows.length > 10 && (
-        <div style={{ textAlign: "center", marginTop: 8 }}>
-          <span style={chip(false)} onClick={() => setShowAll(!showAll)}>{showAll ? "收合" : `顯示全部 ${rows.length} 種推し`}</span>
-        </div>
-      )}
+      <style>{`.tour-usage-scroll::-webkit-scrollbar{width:8px}.tour-usage-scroll::-webkit-scrollbar-thumb{background:${C.border};border-radius:4px}.tour-usage-scroll{scrollbar-width:thin;scrollbar-color:${C.border} transparent}`}</style>
     </div>
   );
 }
@@ -283,7 +279,7 @@ export default function TournamentView({ deckCode, onOpenDeck, onCloseDeck, onCl
             background: C.panel, color: C.text, width: 220, outline: "none", fontFamily: "inherit" }} />
       </div>
 
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "16px 16px 60px" }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto", padding: "16px 16px 60px" }}>
         {error && (
           <div style={{ textAlign: "center", padding: 60, color: C.sub }}>
             大賽資料讀取失敗，請檢查網路後 <span style={{ ...chip(true), display: "inline-block" }} onClick={load}>重試</span>

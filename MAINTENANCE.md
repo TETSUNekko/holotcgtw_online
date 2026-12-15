@@ -44,6 +44,9 @@ cd client && VITE_TOURNAMENT_BASE=http://localhost:5180/ npx vite
 - ⚠️ `update-versions.cjs` 的 VERSION_ORDER 不認得 `_OSR/_OUR`，會把 `_SEC` 排第一（＝預設圖變了），
   hEB01 推し已手動改回 `["_OSR.png", "_OUR.png", "_SEC.png"]`。
 
+**推し使用率圖**（2026-12-15 改版）：列出全部推し，放在固定高度 520px 的捲動區（約 7 列），
+卡圖 48px 寬；不再用「顯示全部／收合」，避免展開後頁面變很長。頁面最大寬度 1280px。
+
 **搜尋框**（2026-12-15 修）：比對選手名、ブシナビ推し名、賽事名、店家，以及推し卡的 `searchKeywords`
 （只取 30 字以內的，排除效果文字）。原本只比日文／中文名，打 moona、kaela 會查不到。
 注意 searchKeywords 的英文名不一定在第 3 個（例如 Koyori 有兩個中文譯名），所以不能用固定位置取。
