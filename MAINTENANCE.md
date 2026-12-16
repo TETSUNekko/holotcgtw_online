@@ -93,8 +93,28 @@ cd client && VITE_TOURNAMENT_BASE=http://localhost:5180/ npx vite
 切換「組牌／大賽牌組／環境分析／規則 Q&A」，新頁面加在 `ITEMS`。手機版改用工具列按鈕（`onTournament`／`onMeta`／`onRules`）。大賽頁的 fixed 外框用 `left` 讓出選單寬度。
 手機版（寬 < 620）不顯示選單，改用工具列的「🏆 大賽牌組」按鈕（桌機版這顆按鈕隱藏）。
 選單底部：💬 意見回饋、🎨 翻譯圖（鳳凰貓）、ℹ️ 關於（彈出面板：最後更新日＝`changelog` 最後一筆的日期、免責聲明、版權、資料來源連結 `SOURCES`），最下面小字 © 2016 COVER Corp.。
-桌機版工具列原本的「意見回饋／翻譯圖／© 2016」已隱藏（`SearchBar` 的 `showMeta`），手機版照舊顯示。
+桌機版工具列原本的「意見回饋／翻譯圖／© 2016」已隱藏（`SearchBar` 的 `showMeta`）。
+
+**手機版整理**（2026-12-16）：
+- 工具列：`SearchBar` 收到 `mobile` 就改成獨立的手機版面，共三列。
+  1. 搜尋框＋「篩選」開關（有篩選時顯示數量）＋ ☰ 選單。
+  2. 牌組工具：可左右滑動，「清空牌組」放在最後，避免誤按。
+  3. 代碼輸入＋讀取。
+- 篩選 chips 平常收起來，點「篩選」才展開。
+- ☰ 選單（`PortalDropdown` 的 `alignEnd`，右緣對齊）放大賽牌組／環境分析／規則 Q&A／意見回饋／翻譯圖／©。
+- 桌機版跟手機版共用 `filterChips`／`toolButtons`／`codeInput` 這幾段 JSX，改按鈕時兩邊會一起變。
+- 下拉選單限制在螢幕寬度內，太長的選項（彈數名稱）會用 … 截斷。
+- 返回：手機版沒有左側選單，所以環境分析（總覽頁）和規則 Q&A 的標題列有「← 回到組牌」（`onHome`，只在手機版傳入）。瀏覽器上一頁本來就可以用。
+- 卡片詳細資訊（[ZoomModal.jsx](client/src/components/DeckBuilder/ZoomModal.jsx)）顯示卡號、版本和收錄彈數。
+  - 彈數是用卡圖所在資料夾（`parseKey(key).folder`）去查 [seriesList.js](client/src/components/seriesList.js) 的 `seriesLabel`。
+  - `SERIES_LIST` 已從 SearchBar 搬到這個檔案，**新彈要加在 seriesList.js**。
+- ZoomModal 手機版排版：
+  - 上方：卡號／彈數。
+  - 中間：原圖＋翻譯圖。
+  - 下方：← 下載／露天／蝦皮 →。左右箭頭不再壓在卡圖上。桌機版維持兩側箭頭。
+- 順便修掉 ZoomModal 在 early return 之後才呼叫 `useState` 的 hook 順序問題。
 選單頂端頭像直接用 `public/favicon.png`（紅蘿蔔），hover 晃動的動畫在 `index.css` 的 `.sidenav-logo`。
+點頭像會回到首頁（組牌頁）。「組牌」的圖示是 `public/nav-builder.webp`：從白エール卡（`webpcards/energy/hY01-001_C.webp`）中間的 hololive 標誌裁成 96px 圓形（ImageMagick：`-crop 150x150+114+118 -resize 96x96` 再套圓形遮罩）。`ITEMS` 有 `img` 就顯示圖片，沒有就用 `icon` emoji。
 
 **顏色篩選色點**（2026-12-15）：`SearchBar.jsx` 的 `ColorDot`（`COLOR_HEX` 定義色碼），全部顏色＝彩虹、無色＝灰色虛線圈；
 hover 放大發光，已選顏色呼吸閃爍（`index.css` 的 `.color-dot-pulse`，系統開啟「減少動態效果」時自動關閉）。
@@ -442,7 +462,7 @@ npm run build
 全新資料夾（如 hEB01、hCS01）另需三處掛載：
 1. `update-versions.cjs` 的 `FOLDER_JSON` 加對應
 2. `cardsConfig.jsx` import 新 JSON 並加進 `cardSets`（放前面＝卡片列表排前面）
-3. `SearchBar.jsx` 的 `SERIES_LIST` 加一筆
+3. `client/src/components/seriesList.js` 的 `SERIES_LIST` 加一筆（2026-12-16 起從 SearchBar 搬出來）
 
 新標籤還要加進 `cardsConfig.jsx` 的 `allTags`，否則標籤篩選選單看不到。
 
@@ -733,7 +753,7 @@ hBP08-091 クリエイターパソコン、hBP05-074 フレンドリーパソコ
 1. 在 `client/public/webpcards/{setName}/` 放入 `.webp` 圖檔
 2. 在 `client/src/` 新增 `cardList_{setName}.json`，格式參考既有檔案
 3. 在 `client/src/components/cardsConfig.jsx` import 新的 JSON，並加進 `cardSets` 陣列
-4. **在 `client/src/components/SearchBar.jsx` 的 `SERIES_LIST` 加一筆**（否則彈數篩選器選不到這個新套組）
+4. **在 `client/src/components/seriesList.js` 的 `SERIES_LIST` 加一筆**（否則彈數篩選器選不到這個新套組）
 5. 執行 `cd client && npm run build:index` 重建索引
 
 ### 2. 新增已有卡組的新圖（復刻/新版本）

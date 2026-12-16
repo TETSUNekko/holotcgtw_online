@@ -213,7 +213,7 @@ function RecentRow({ e, onOpenDeck }) {
 }
 
 // ── 主畫面 ───────────────────────────────────────────────
-export default function MetaView({ oshi, onOpenOshi, onBack, onOpenDeck, left = 0 }) {
+export default function MetaView({ oshi, onOpenOshi, onBack, onOpenDeck, onHome, left = 0 }) {
   const [index, setIndex] = useState(null);
   const [decks, setDecks] = useState(null);
   const [error, setError] = useState(false);
@@ -243,6 +243,7 @@ export default function MetaView({ oshi, onOpenOshi, onBack, onOpenDeck, left = 
     <div id="meta-scroll" style={{ position: "fixed", top: 0, right: 0, bottom: 0, left, zIndex: 10000, background: C.bg, color: C.text, overflowY: "auto" }}>
       <div style={{ position: "sticky", top: 0, zIndex: 2, background: `${C.bg}f2`, backdropFilter: "blur(6px)",
         borderBottom: `1px solid ${C.border}`, padding: "12px 20px", display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+        {onHome && !oshi && <button style={btn()} onClick={onHome}>← 回到組牌</button>}
         {oshi && <button style={btn()} onClick={onBack}>← 全部推し</button>}
         <div>
           <div style={{ fontSize: 20, fontWeight: 800 }}>📊 環境分析</div>

@@ -490,6 +490,7 @@ function DeckBuilder() {
         onMeta={isMobile ? () => goPage("meta") : undefined}
         onRules={isMobile ? () => goPage("rules") : undefined}
         showMeta={isMobile}
+        mobile={isMobile}
       />
 
       {/* 主區域 */}
@@ -632,6 +633,7 @@ function DeckBuilder() {
             left={isMobile ? 0 : SIDENAV_WIDTH}
             onOpenOshi={(id) => { window.location.hash = `meta/${id}`; }}
             onBack={() => { window.location.hash = "meta"; }}
+            onHome={isMobile ? () => goPage("builder") : undefined}
             onOpenDeck={(code) => { deckReturnHash.current = window.location.hash.slice(1); window.location.hash = `tournament/${code}`; }}
           />
         </Suspense>
@@ -642,6 +644,7 @@ function DeckBuilder() {
           <RulesView
             query={rules.q}
             left={isMobile ? 0 : SIDENAV_WIDTH}
+            onHome={isMobile ? () => goPage("builder") : undefined}
             onQuery={(q) => { window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#rules${q ? `/${encodeURIComponent(q)}` : ""}`); }}
           />
         </Suspense>

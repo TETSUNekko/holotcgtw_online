@@ -1,10 +1,12 @@
 // src/components/DeckBuilder/ZoomModal.jsx
 import { parseKey } from "../../utils/imageIndex";
+import { seriesLabel } from "../seriesList";
 import React, { useEffect, useState } from "react";
 
 function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [showTranslated, setShowTranslated] = useState(true);
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     const handler = () => setIsMobile(window.innerWidth < 768);
@@ -19,7 +21,7 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
 
   // 卡圖 400x559、翻譯圖 1120x1080，原始尺寸差很多。
   // 兩邊共用同一個高度才不會一大一小；上限 620px 是避免 559px 的卡圖被放大到糊掉。
-  const IMG_H = "min(74vh, 620px)";
+  const IMG_H = "min(70vh, 600px)";
 
   if (!card || !imageUrl) return null;
 
@@ -43,11 +45,13 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
     }
   };
 
-  const cardId = card.id || "";
+  const cardId = card.id || entry?.id || "";
+  const version = (card.version || entry?.version || "").replace("_", "");
+  // 這張卡圖所在的資料夾就是它收錄的商品（同一卡號重印在不同彈時，各自顯示各自的）
+  const setName = seriesLabel(entry?.folder || card.folder);
   const rutenUrl = `https://www.ruten.com.tw/find/?q=${encodeURIComponent(cardId)}`;
   const shopeeUrl = `https://shopee.tw/search?keyword=${encodeURIComponent(cardId)}`;
 
-  const [downloading, setDownloading] = useState(false);
   const handleDownload = async () => {
     if (!imageUrl || downloading) return;
     setDownloading(true);
@@ -70,7 +74,7 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
 
   const shopBtnStyle = (mobile) => ({
     display: "inline-flex", alignItems: "center", gap: mobile ? "4px" : "6px",
-    padding: mobile ? "7px 12px" : "10px 22px",
+    padding: mobile ? "7px 11px" : "10px 22px",
     borderRadius: "20px",
     fontSize: mobile ? "12px" : "15px",
     fontWeight: 600, cursor: "pointer",
@@ -79,7 +83,7 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
   });
 
   const buttons = (mobile) => cardId && (
-    <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", justifyContent: "center" }}>
+    <div style={{ display: "flex", gap: "6px", flexWrap: mobile ? "nowrap" : "wrap", justifyContent: "center" }}>
       <button
         onClick={handleDownload}
         disabled={downloading}
@@ -109,6 +113,37 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
     </div>
   );
 
+  // 卡號＋收錄彈數
+  const info = (mobile) => cardId && (
+    <div style={{ textAlign: mobile ? "left" : "center", lineHeight: 1.45, minWidth: 0 }}>
+      <div style={{ color: "#f0e6ff", fontWeight: 700, fontSize: mobile ? "14px" : "16px" }}>
+        {cardId}{version && <span style={{ marginLeft: 6, fontSize: mobile ? "11px" : "12px", padding: "1px 7px", borderRadius: 10, background: "#3d2d55", color: "#d8c4f5", fontWeight: 600 }}>{version}</span>}
+      </div>
+      {setName && (
+        <div style={{ color: "#b8a6d0", fontSize: mobile ? "11.5px" : "13px",
+          ...(mobile ? { overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" } : {}) }}>
+          📦 {setName}
+        </div>
+      )}
+    </div>
+  );
+
+  // 手機版的左右切換：放在底部操作列兩側，不壓到卡圖
+  const navBtn = (onClick, label) => (
+    <button
+      onClick={(e) => { e.stopPropagation(); onClick?.(); }}
+      disabled={!onClick}
+      aria-label={label === "←" ? "上一張" : "下一張"}
+      style={{
+        flex: "0 0 auto", width: 44, height: 40, borderRadius: 10,
+        fontSize: "20px", color: "white",
+        background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.18)",
+        cursor: onClick ? "pointer" : "default",
+        visibility: onClick ? "visible" : "hidden",
+      }}
+    >{label}</button>
+  );
+
   return (
     <div
       style={{
@@ -119,38 +154,41 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
       onClick={onClose}
     >
       {isMobile ? (
-        /* ── 手機版：左原圖、右(翻譯圖+按鈕)，垂直置中 ── */
+        /* ── 手機版：上方卡號／彈數、中間左原圖右翻譯圖、下方 ← 按鈕 → ── */
         <div
           style={{
-            display: "flex", flexDirection: "row", alignItems: "center",
-            gap: "8px", padding: "52px 8px 16px", width: "100%",
-            height: "100%", boxSizing: "border-box",
+            display: "flex", flexDirection: "column",
+            width: "100%", height: "100%", boxSizing: "border-box",
+            padding: "12px 8px 14px",
           }}
           onClick={e => e.stopPropagation()}
         >
-          {/* 左欄：原圖 */}
-          <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", alignItems: "center" }}>
-            <img src={imageUrl} alt="原圖"
-              style={{ width: "100%", objectFit: "contain", borderRadius: "8px", maxHeight: "80vh" }}
-            />
+          <div style={{ minHeight: 40, paddingRight: 52, display: "flex", alignItems: "center" }}>
+            {info(true)}
           </div>
-          {/* 右欄：翻譯圖 + 按鈕 */}
-          <div style={{
-            flex: "1 1 0", minWidth: 0,
-            display: "flex", flexDirection: "column", justifyContent: "center",
-            alignItems: "center", gap: "8px",
-          }}>
-            {primary && showTranslated && (
-              <img src={primary} alt="翻譯圖"
-                style={{ width: "100%", maxHeight: "65vh", objectFit: "contain", borderRadius: "8px" }}
-                onError={handleError}
+          <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "row", alignItems: "center", gap: "8px" }}>
+            <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", maxHeight: "100%" }}>
+              <img src={imageUrl} alt="原圖"
+                style={{ width: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: "8px" }}
               />
+            </div>
+            {primary && showTranslated && (
+              <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", maxHeight: "100%" }}>
+                <img src={primary} alt="翻譯圖" onClick={e => e.stopPropagation()}
+                  style={{ width: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: "8px" }}
+                  onError={handleError}
+                />
+              </div>
             )}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, paddingTop: 10 }}>
+            {navBtn(onPrev, "←")}
             {buttons(true)}
+            {navBtn(onNext, "→")}
           </div>
         </div>
       ) : (
-        /* ── 桌面版：左原圖，右翻譯圖＋按鈕 ── */
+        /* ── 桌面版：左原圖，右翻譯圖＋卡號／彈數＋按鈕 ── */
         <div
           style={{
             display: "flex", flexDirection: "row",
@@ -164,20 +202,21 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
           <img src={imageUrl} alt="原圖"
             style={{ flex: "0 0 auto", height: IMG_H, width: "auto", maxWidth: "40vw", objectFit: "contain", borderRadius: "8px" }}
           />
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", flex: "0 0 auto" }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", flex: "0 0 auto", maxWidth: "48vw" }}>
             {primary && showTranslated && (
               <img src={primary} alt="翻譯圖"
                 style={{ height: IMG_H, width: "auto", maxWidth: "48vw", objectFit: "contain", borderRadius: "8px" }}
                 onError={handleError}
               />
             )}
+            {info(false)}
             {buttons(false)}
           </div>
         </div>
       )}
 
-      {/* 左箭頭 */}
-      {onPrev && (
+      {/* 桌機版左右箭頭（手機版在底部操作列） */}
+      {!isMobile && onPrev && (
         <button
           onClick={(e) => { e.stopPropagation(); onPrev(); }}
           style={{
@@ -193,8 +232,7 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
         >←</button>
       )}
 
-      {/* 右箭頭 */}
-      {onNext && (
+      {!isMobile && onNext && (
         <button
           onClick={(e) => { e.stopPropagation(); onNext(); }}
           style={{
@@ -214,7 +252,7 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
       <button
         onClick={(e) => { e.stopPropagation(); onClose(); }}
         style={{
-          position: "fixed", top: "16px", right: "16px",
+          position: "fixed", top: isMobile ? "12px" : "16px", right: isMobile ? "10px" : "16px",
           zIndex: 10001, background: "rgba(0,0,0,0.5)",
           border: "1px solid rgba(255,255,255,0.2)",
           color: "white", borderRadius: "50%",

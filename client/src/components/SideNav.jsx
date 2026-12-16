@@ -7,7 +7,7 @@ import { changelog } from "./cardsConfig";
 export const SIDENAV_WIDTH = 76;
 
 const ITEMS = [
-  { key: "builder", icon: "🃏", label: "組牌" },
+  { key: "builder", img: "nav-builder.webp", label: "組牌" }, // 白エール上的 hololive 標誌（裁自 hY01-001）
   { key: "tournament", icon: "🏆", label: "大賽牌組" },
   { key: "meta", icon: "📊", label: "環境分析" },
   { key: "rules", icon: "📖", label: "規則 Q&A" },
@@ -102,8 +102,9 @@ export default function SideNav({ active, onNavigate }) {
       display: "flex", flexDirection: "column", alignItems: "center",
       padding: "14px 0", gap: 6,
     }}>
-      {/* 網站頭像（同 favicon），滑鼠移上去會晃一下 */}
-      <div className="sidenav-logo" title="HoloTCG 繁中卡表生成器" style={{
+      {/* 網站頭像（同 favicon），滑鼠移上去會晃一下；點了回首頁（組牌） */}
+      <div className="sidenav-logo" title="HoloTCG 繁中卡表生成器・回到首頁" role="button"
+        onClick={() => { if (active !== "builder") { track("nav_logo_home"); onNavigate("builder"); } }} style={{ cursor: "pointer",
         width: 48, height: 48, borderRadius: 14, marginBottom: 14, flexShrink: 0,
         backgroundColor: "#fff", backgroundImage: `url(${import.meta.env.BASE_URL}favicon.png)`,
         backgroundSize: "135%", backgroundPosition: "center 45%", backgroundRepeat: "no-repeat",
@@ -127,7 +128,9 @@ export default function SideNav({ active, onNavigate }) {
             onMouseLeave={e => { if (!on) hoverOff(e); }}
           >
             {on && <span style={{ position: "absolute", left: -6, top: 10, bottom: 10, width: 3, borderRadius: 2, background: "#c084fc" }} />}
-            <span style={{ fontSize: 22, lineHeight: 1 }}>{it.icon}</span>
+            {it.img
+              ? <img src={`${import.meta.env.BASE_URL}${it.img}`} alt="" style={{ width: 24, height: 24, borderRadius: "50%", opacity: on ? 1 : 0.8 }} />
+              : <span style={{ fontSize: 22, lineHeight: 1 }}>{it.icon}</span>}
             <span style={{ fontSize: 12, fontWeight: on ? 700 : 500 }}>{it.label}</span>
           </button>
         );

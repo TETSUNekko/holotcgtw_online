@@ -1,0 +1,52 @@
+// 彈數清單：搜尋列的「彈數」篩選與卡片詳細資訊（ZoomModal）共用。
+// value 對應 public/webpcards/ 底下的資料夾名稱（= parseKey(key).folder）
+export const SERIES_LIST = [
+  { value: "全部彈數", label: "全部彈數" },
+  { value: "hEB01", label: "hEB01　エクストラブースター サマー・ホログラム" },
+  { value: "hYS01", label: "hYS01　エントリーカップ「ブルーミングレディアンス」スタートエールセット" },
+  { value: "hBP01", label: "hBP01　ブースターパック「ブルーミングレディアンス」" },
+  { value: "hBP02", label: "hBP02　ブースターパック「クインテットスペクトラム」" },
+  { value: "hBP03", label: "hBP03　ブースターパック「エリートスパーク」" },
+  { value: "hBP04", label: "hBP04　ブースターパック「キュリアスユニバース」" },
+  { value: "hBP05", label: "hBP05　ブースターパック「エンチャントレガリア」" },
+  { value: "hBP06", label: "hBP06　ブースターパック「アヤカシヴァーミリオン」" },
+  { value: "hBP07", label: "hBP07　ブースターパック「ディーヴァフィーバー」" },
+  { value: "hBP08", label: "hBP08　ブースターパック「バウンサーバウンド」" },
+  { value: "hBP09", label: "hBP09　ブースターパック「ボリュームヴォルテックス」" },
+  { value: "hBP10", label: "hBP10　ブースターパック「グローリー・エコー」" },
+  { value: "hSD01", label: "hSD01　スタートデッキ「ときのそら＆AZKi」" },
+  { value: "hSD02", label: "hSD02　スタートデッキ 赤 百鬼あやめ" },
+  { value: "hSD03", label: "hSD03　スタートデッキ 青 猫又おかゆ" },
+  { value: "hSD04", label: "hSD04　スタートデッキ 紫 癒月ちょこ" },
+  { value: "hSD05", label: "hSD05　スタートデッキ 白 轟はじめ" },
+  { value: "hSD06", label: "hSD06　スタートデッキ 緑 風真いろは" },
+  { value: "hSD07", label: "hSD07　スタートデッキ 黄 不知火フレア" },
+  { value: "hSD08", label: "hSD08　スタートデッキ 白 天音かなた" },
+  { value: "hSD09", label: "hSD09　スタートデッキ 赤 宝鐘マリン" },
+  { value: "hSD10", label: "hSD10　スタートデッキ FLOW GLOW 推し 輪堂千速" },
+  { value: "hSD11", label: "hSD11　スタートデッキ FLOW GLOW 推し 虎金妃笑虎" },
+  { value: "hSD12", label: "hSD12　スタートデッキ 推し Advent" },
+  { value: "hSD13", label: "hSD13　スタートデッキ 推し Justice" },
+  { value: "hSD14", label: "hSD14　ライブスタートデッキ 白上フブキ" },
+  { value: "hSD15", label: "hSD15　ライブスタートデッキ 儒烏風亭らでん" },
+  { value: "hSD16", label: "hSD16　ライブスタートデッキ さくらみこ" },
+  { value: "hSD17", label: "hSD17　ライブスタートデッキ 星街" },
+  { value: "hSD18", label: "hSD18　ライブスタートデッキ 森" },
+  { value: "hSD19", label: "hSD19　ライブスタートデッキ 大空" },
+  { value: "hSD20", label: "hSD20　スタートデッキ アソビ★まわり隊！推し 百灯キョーコ" },
+  { value: "hSD21", label: "hSD21　スタートデッキ アソビ★まわり隊！推し 熱千めら" },
+
+  { value: "hPR", label: "PRカード" },
+  { value: "hBD24", label: "生日カード" },
+  { value: "energy", label: "エールカード" },
+  { value: "PC_Set", label: "オフィシャルホロカコレクション-PCセット-" },
+  { value: "2025Live_Set", label: "オフィシャルホロカコレクション-2025ライブセット-" },
+  { value: "hCO02", label: "エクストリーマーカップ25-26 Final オフィシャルホロカコレクションA" },
+  { value: "hCO03", label: "エクストリーマーカップ25-26 Final オフィシャルホロカコレクションB" },
+  { value: "hCS01", label: "hCS01　1st Anniversary Celebration Set (OFFICIAL SHOP限定)" },
+  { value: "Twin_Wafer", label: "ツインウエハース" },
+];
+
+const LABEL = Object.fromEntries(SERIES_LIST.map(s => [s.value, s.label]));
+// 資料夾 → 顯示名稱；沒登記的資料夾直接顯示資料夾名
+export const seriesLabel = (folder) => (folder && LABEL[folder]) || folder || "";

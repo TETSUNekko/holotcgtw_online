@@ -1,7 +1,7 @@
 // 規則 Q&A：官方 Q&A（日文原文＋Claude 中文翻譯，可切換）。資料由 fetch-qa.cjs 產生（tournament-data/qa.json），譯文來自 qa-zh.json
 import React, { useEffect, useMemo, useState } from "react";
 import { track } from "../../utils/track";
-import { C, chip, CardThumb } from "./tourUi";
+import { C, chip, btn, CardThumb } from "./tourUi";
 import { TOURNAMENT_BASE, cardLabel, cardById, keyFor } from "./tournamentData";
 import { webpUrlFromKey } from "../../utils/imageIndex";
 import ZoomModal from "../DeckBuilder/ZoomModal";
@@ -118,7 +118,7 @@ function QAItem({ it, lang, onZoom }) {
 }
 
 const LANG_KEY = "rulesLang";
-export default function RulesView({ query = "", onQuery, left = 0 }) {
+export default function RulesView({ query = "", onQuery, onHome, left = 0 }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const [q, setQ] = useState(query);
@@ -160,6 +160,7 @@ export default function RulesView({ query = "", onQuery, left = 0 }) {
     <div id="rules-scroll" style={{ position: "fixed", top: 0, right: 0, bottom: 0, left, zIndex: 10000, background: C.bg, color: C.text, overflowY: "auto" }}>
       <div style={{ position: "sticky", top: 0, zIndex: 2, background: `${C.bg}f2`, backdropFilter: "blur(6px)",
         borderBottom: `1px solid ${C.border}`, padding: "12px 20px", display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+        {onHome && <button style={btn()} onClick={onHome}>← 回到組牌</button>}
         <div style={{ flex: 1, minWidth: 220 }}>
           <div style={{ fontSize: 20, fontWeight: 800 }}>📖 規則 Q&A</div>
           <div style={{ fontSize: 12, color: C.sub }}>官方 Q&A・資料來源：hololive OFFICIAL CARD GAME{data && `・更新於 ${data.updated.slice(0, 10)}`}{data && `・已翻譯 ${data.items.filter(i => i.zh).length}/${data.items.length} 條`}</div>
@@ -170,7 +171,7 @@ export default function RulesView({ query = "", onQuery, left = 0 }) {
               background: lang === v ? "#3d2d55" : C.panel, color: lang === v ? "#e9d5ff" : C.sub, fontWeight: lang === v ? 700 : 400 }}>{l}</span>
           ))}
         </div>
-        <div style={{ position: "relative", width: 300, maxWidth: "100%" }}>
+        <div style={{ position: "relative", flex: "1 1 200px", maxWidth: 300, minWidth: 0 }}>
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="搜尋卡名、卡號、Q 編號、規則用語…"
             style={{ width: "100%", boxSizing: "border-box", padding: "8px 34px 8px 14px", borderRadius: 20, border: `1px solid ${C.border2}`, background: C.panel, color: C.text, outline: "none", fontFamily: "inherit", fontSize: 13.5 }} />
           {q && (
