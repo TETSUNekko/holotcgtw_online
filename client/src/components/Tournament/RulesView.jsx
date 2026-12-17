@@ -149,12 +149,7 @@ export default function RulesView({ query = "", onQuery, onHome, left = 0 }) {
     return c && key ? { ...c, key } : null;
   }, [zoom]);
   const zoomStep = d => setZoom(z => ({ ...z, i: Math.min(z.ids.length - 1, Math.max(0, z.i + d)) }));
-  useEffect(() => {
-    if (!zoom) return;
-    const h = e => { if (e.key === "Escape") setZoom(null); else if (e.key === "ArrowLeft") zoomStep(-1); else if (e.key === "ArrowRight") zoomStep(1); };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [zoom]);
+  // Esc／←→ 由 ZoomModal 自己處理
 
   return (
     <div id="rules-scroll" style={{ position: "fixed", top: 0, right: 0, bottom: 0, left, zIndex: 10000, background: C.bg, color: C.text, overflowY: "auto" }}>

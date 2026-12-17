@@ -1,9 +1,12 @@
 // src/components/DeckBuilder/ZoomModal.jsx
 import { parseKey } from "../../utils/imageIndex";
 import { seriesLabel } from "../seriesList";
-import React, { useEffect, useState } from "react";
+import { Plus, Minus } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
 
-function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
+// deckCount／onAdd／onRemove：組牌頁才傳，顯示「－ 牌組中 N 張 ＋」；規則 Q&A 等頁面不傳就不顯示。
+// 鍵盤：Esc 關閉、←→ 換卡、+／- 加減一張（組牌頁）。
+function ZoomModal({ card, imageUrl, onClose, onPrev, onNext, deckCount = 0, onAdd, onRemove }) {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [showTranslated, setShowTranslated] = useState(true);
   const [downloading, setDownloading] = useState(false);
@@ -12,6 +15,20 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
     const handler = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener("resize", handler);
     return () => window.removeEventListener("resize", handler);
+  }, []);
+
+  // 鍵盤操作：用 ref 拿最新的 callback，listener 只掛一次
+  const keys = useRef({});
+  keys.current = { onClose, onPrev, onNext, onAdd, onRemove: deckCount > 0 ? onRemove : undefined };
+  useEffect(() => {
+    const h = (e) => {
+      if (e.target.closest?.("input, textarea")) return;
+      const k = keys.current;
+      const fn = { Escape: k.onClose, ArrowLeft: k.onPrev, ArrowRight: k.onNext, "+": k.onAdd, "=": k.onAdd, "-": k.onRemove }[e.key];
+      if (fn) { e.preventDefault(); fn(); }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
   }, []);
 
   // 每次換卡時重置翻譯圖狀態
@@ -82,6 +99,12 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
     whiteSpace: "nowrap",
   });
 
+  const countBtn = (mobile) => ({
+    width: mobile ? 44 : 46, height: mobile ? 40 : 42, borderRadius: 12, border: "1.5px solid",
+    padding: 0, cursor: "pointer",
+    display: "flex", alignItems: "center", justifyContent: "center",
+  });
+
   const buttons = (mobile) => cardId && (
     <div style={{ display: "flex", gap: "6px", flexWrap: mobile ? "nowrap" : "wrap", justifyContent: "center" }}>
       <button
@@ -110,6 +133,20 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
       >
         🛍 {mobile ? "蝦皮" : "蝦皮查卡"}
       </a>
+    </div>
+  );
+
+  // 牌組加減列
+  const deckBar = (mobile) => onAdd && (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: mobile ? 10 : 12 }}>
+      <button onClick={(e) => { e.stopPropagation(); onRemove?.(); }} disabled={!deckCount} aria-label="從牌組移除一張" title="從牌組移除一張（-）"
+        style={{ ...countBtn(mobile), borderColor: deckCount ? "#f87171" : "#4a3f5c", color: deckCount ? "#fca5a5" : "#4a3f5c",
+          background: deckCount ? "rgba(220,38,38,0.15)" : "transparent", cursor: deckCount ? "pointer" : "not-allowed" }}><Minus size={22} strokeWidth={3} /></button>
+      <div style={{ minWidth: mobile ? 86 : 104, textAlign: "center", color: "#e9d5ff", fontSize: mobile ? 13 : 15, lineHeight: 1.2 }}>
+        牌組中 <b style={{ fontSize: mobile ? 20 : 24, color: deckCount ? "#c084fc" : "#8b7aa0", margin: "0 2px" }}>{deckCount}</b> 張
+      </div>
+      <button onClick={(e) => { e.stopPropagation(); onAdd(); }} aria-label="加入牌組" title="加入牌組（+）"
+        style={{ ...countBtn(mobile), borderColor: "#c084fc", color: "#fff", background: "#7c3aed" }}><Plus size={22} strokeWidth={3} /></button>
     </div>
   );
 
@@ -181,6 +218,7 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
               </div>
             )}
           </div>
+          {onAdd && <div style={{ paddingTop: 10 }}>{deckBar(true)}</div>}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, paddingTop: 10 }}>
             {navBtn(onPrev, "←")}
             {buttons(true)}
@@ -210,6 +248,7 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext }) {
               />
             )}
             {info(false)}
+            {deckBar(false)}
             {buttons(false)}
           </div>
         </div>

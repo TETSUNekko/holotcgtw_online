@@ -1,6 +1,7 @@
 // src/components/DeckBuilder/DeckArea.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import CardImage from "./CardImage";
+import { Minus } from "lucide-react";
 import { checkDeck } from "../../utils/deckCheck";
 
 const DECK_COLORS = [
@@ -13,7 +14,7 @@ const DECK_COLORS = [
 ];
 
 const DeckArea = React.forwardRef(function DeckArea(
-  { oshiCards, deckCards, energyCards, setOshiCards, setDeckCards, setEnergyCards, filteredCards, onZoom, deckVisible },
+  { oshiCards, deckCards, energyCards, setOshiCards, setDeckCards, setEnergyCards, onZoomDeck, deckVisible },
   ref
 ) {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 620);
@@ -26,9 +27,6 @@ const DeckArea = React.forwardRef(function DeckArea(
   }, []);
 
   const handleRemove = (setFn, index) => setFn(prev => prev.filter((_, i) => i !== index));
-
-  const getZoomIndex = (cardData) =>
-    filteredCards.findIndex(c => c.id === cardData.id && c.version === cardData.version);
 
   const total = oshiCards.length + deckCards.length + energyCards.length;
 
@@ -91,20 +89,30 @@ const DeckArea = React.forwardRef(function DeckArea(
     transition: "border-color 0.15s",
   };
 
+  // 點卡片＝開詳細資訊（可加減張數、←→ 翻牌組裡的其他卡）；右下角「－」＝直接移除一張
   const renderCards = (cards, setFn, hoverColor, prefix) => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
       {cards.map((card, index) => (
         <div
           key={`${prefix}-${index}`}
-          style={cardStyle}
+          title="點擊看詳細資訊"
+          style={{ ...cardStyle, position: "relative", cursor: "zoom-in" }}
+          onClick={() => onZoomDeck?.(card)}
           onMouseEnter={e => e.currentTarget.style.borderColor = hoverColor}
           onMouseLeave={e => e.currentTarget.style.borderColor = "#3d3155"}
         >
-          <CardImage
-            card={card} version={card.version}
-            onZoom={(url, cardData) => onZoom(url, cardData, getZoomIndex(cardData))}
-            onClick={() => handleRemove(setFn, index)}
-          />
+          <CardImage card={card} version={card.version} />
+          <button
+            className="card-remove-btn"
+            aria-label="移除一張" title="移除一張"
+            onClick={e => { e.stopPropagation(); handleRemove(setFn, index); }}
+            style={{
+              position: "absolute", bottom: 2, right: 2, width: 20, height: 20, borderRadius: "50%", padding: 0,
+              border: "1px solid #fecaca", background: "rgba(185,28,28,0.9)", color: "#fff",
+              cursor: "pointer",
+              display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px #000a",
+            }}
+          ><Minus size={13} strokeWidth={3.5} /></button>
         </div>
       ))}
     </div>
@@ -147,7 +155,7 @@ const DeckArea = React.forwardRef(function DeckArea(
               display: "flex", alignItems: "center", justifyContent: "center",
               lineHeight: 1, padding: 0,
             }}
-          >−</button>
+          ><Minus size={13} strokeWidth={3.5} /></button>
           <span style={{ fontSize: "10px", color: "#c9b8e0", minWidth: "28px", textAlign: "center" }}>
             {cardSize}px
           </span>

@@ -57,3 +57,9 @@ button {
 /* 左側選單頭像：hover 晃一下 */
 @keyframes sidenavWiggle { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-8deg) } 75% { transform: rotate(8deg) } }
 .sidenav-logo:hover { animation: sidenavWiggle .5s ease-in-out; }
+
+/* 卡片列表右下角「＋」加入牌組、牌組區「－」移除：hover 放大、按下縮一下當回饋 */
+.card-add-btn, .card-remove-btn { transition: transform .12s ease, background .12s ease; }
+.card-add-btn:hover { transform: scale(1.12); background: #8b5cf6 !important; }
+.card-add-btn:active, .card-remove-btn:active { transform: scale(0.85); }
+.card-remove-btn:hover { transform: scale(1.12); background: #dc2626 !important; }

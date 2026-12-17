@@ -6,11 +6,11 @@ import SearchBar from "../SearchBar";
 import CardArea from "./CardArea";
 import DeckArea from "./DeckArea";
 import ZoomModal from "./ZoomModal";
+import FloatingDeckButton from "./FloatingDeckButton";
 import WelcomeModal from "./WelcomeModal";
 import { sortDeckByType } from "../../utils/sort";
 import { API_BASE, saveDeck, importDecklog, loadDeck } from "../../utils/api";
 import { toKeys, loadCurrent, saveCurrent } from "../../utils/deckStorage";
-import { Folder } from "lucide-react";
 import DrawHandModal from "./DrawHandModal";
 import OddsModal from "./OddsModal";
 import MyDecksModal from "./MyDecksModal";
@@ -39,9 +39,8 @@ const urlParam = (k) => new URLSearchParams(window.location.search).get(k) ?? FI
 
 function DeckBuilder() {
   // ── 狀態 ────────────────────────────────────────────────
-  const [zoomImageUrl, setZoomImageUrl] = useState("");
-  const [zoomCard, setZoomCard] = useState(null);
-  const [zoomIndex, setZoomIndex] = useState(null);
+  // 卡片詳細資訊：source＝"cards"（卡片列表，←→ 依篩選結果翻）或 "deck"（牌組區，←→ 翻牌組裡的卡）
+  const [zoom, setZoom] = useState(null); // { source, card }
   const [oshiCards, setOshiCards] = useState([]);
   const [deckCards, setDeckCards] = useState([]);
   const [energyCards, setEnergyCards] = useState([]);
@@ -215,38 +214,54 @@ function DeckBuilder() {
     }
   }, []);
 
-  // ── Zoom ─────────────────────────────────────────────────
-  const handleZoom = useCallback((url, cardData, index) => {
-    setZoomImageUrl(url);
-    setZoomCard(cardData);
-    setZoomIndex(index);
+  // 從牌組移除一張（同 key 的最後一張）
+  const handleRemoveOne = useCallback((card) => {
+    const setFn = card.type === "Oshi" ? setOshiCards : card.type === "Energy" ? setEnergyCards : setDeckCards;
+    setFn(prev => {
+      const i = prev.map(c => c.key).lastIndexOf(card.key);
+      return i < 0 ? prev : prev.filter((_, j) => j !== i);
+    });
   }, []);
 
+  // 牌組中每個版本（key）的張數：卡片列表的「×N」與詳細資訊的加減列共用
+  const deckCounts = useMemo(() => {
+    const m = {};
+    for (const c of [...oshiCards, ...deckCards, ...energyCards]) m[c.key] = (m[c.key] || 0) + 1;
+    return m;
+  }, [oshiCards, deckCards, energyCards]);
+  // 牌組裡不重複的卡（從牌組區打開詳細資訊時，←→ 在這裡面翻）
+  const deckUnique = useMemo(() => {
+    const seen = new Set();
+    return [...oshiCards, ...deckCards, ...energyCards].filter(c => !seen.has(c.key) && seen.add(c.key));
+  }, [oshiCards, deckCards, energyCards]);
+
+  // ── Zoom ─────────────────────────────────────────────────
+  const handleZoom = useCallback((url, cardData) => setZoom({ source: "cards", card: cardData }), []);
+  const handleZoomDeck = useCallback((cardData) => setZoom({ source: "deck", card: cardData }), []);
+  const zoomList = zoom?.source === "deck" ? deckUnique : filteredCards;
+  // 用 key 找位置：牌組區把這張減到 0 張時清單會變短，詳細資訊仍顯示原本那張
+  const zoomIndex = zoom ? zoomList.findIndex(c => c.key === zoom.card.key) : -1;
+  const zoomCard = zoom?.card || null;
+  const zoomImageUrl = zoomCard?.key ? webpUrlFromKey(zoomCard.key) : "";
+
   const showAdjacentCard = useCallback((direction) => {
-    if (zoomIndex == null) return;
-    const newIndex = zoomIndex + direction;
-    if (newIndex >= 0 && newIndex < filteredCards.length) {
-      const next = filteredCards[newIndex];
-      const imgSrc = next.key ? webpUrlFromKey(next.key) : null;
-      setZoomImageUrl(imgSrc || null);
-      setZoomCard(next);
-      setZoomIndex(newIndex);
-    }
-  }, [zoomIndex, filteredCards]);
+    const next = zoomList[zoomIndex + direction];
+    if (zoomIndex >= 0 && next) setZoom(z => ({ ...z, card: next }));
+  }, [zoomIndex, zoomList]);
   // 預載相鄰卡片的卡圖與翻譯圖：翻譯圖比卡圖大不少，先抓起來放瀏覽器快取，
   // 按左右箭頭翻卡時就不會再等一次下載。
   useEffect(() => {
-    if (zoomIndex == null) return;
+    if (zoomIndex < 0) return;
     const base = import.meta.env.BASE_URL || "/";
     for (const d of [1, -1]) {
-      const n = filteredCards[zoomIndex + d];
+      const n = zoomList[zoomIndex + d];
       if (!n?.key) continue;
       const urls = [webpUrlFromKey(n.key)];
       const e = parseKey(n.key);
       if (e) urls.push(`${base}webpcards/${e.folder}-trans/${e.id}.webp`);
       for (const u of urls) { if (u) new Image().src = u; }
     }
-  }, [zoomIndex, filteredCards]);
+  }, [zoomIndex, zoomList]);
 
 
   // ── 匯出代碼 ─────────────────────────────────────────────
@@ -503,6 +518,7 @@ function DeckBuilder() {
             filterVersion={filterVersion}
             onAddCard={handleAddCard}
             onZoom={handleZoom}
+            deckCounts={deckCounts}
             allFolders={allImageFolders}
           />
         </div>
@@ -536,8 +552,7 @@ function DeckBuilder() {
               ref={deckRef}
               oshiCards={oshiCards} deckCards={deckCards} energyCards={energyCards}
               setOshiCards={setOshiCards} setDeckCards={setDeckCards} setEnergyCards={setEnergyCards}
-              filteredCards={filteredCards}
-              onZoom={handleZoom}
+              onZoomDeck={handleZoomDeck}
               deckVisible={deckVisible}
               allFolders={allImageFolders}
             />
@@ -547,8 +562,7 @@ function DeckBuilder() {
             ref={deckRef}
             oshiCards={oshiCards} deckCards={deckCards} energyCards={energyCards}
             setOshiCards={setOshiCards} setDeckCards={setDeckCards} setEnergyCards={setEnergyCards}
-            filteredCards={filteredCards}
-            onZoom={handleZoom}
+            onZoomDeck={handleZoomDeck}
             deckVisible={deckVisible}
             allFolders={allImageFolders}
           />
@@ -559,9 +573,12 @@ function DeckBuilder() {
       {zoomCard && (
         <ZoomModal
           card={zoomCard} imageUrl={zoomImageUrl}
-          onClose={() => { setZoomImageUrl(""); setZoomCard(null); }}
-          onPrev={() => showAdjacentCard(-1)}
-          onNext={() => showAdjacentCard(1)}
+          onClose={() => setZoom(null)}
+          onPrev={zoomIndex > 0 ? () => showAdjacentCard(-1) : undefined}
+          onNext={zoomIndex >= 0 && zoomIndex < zoomList.length - 1 ? () => showAdjacentCard(1) : undefined}
+          deckCount={deckCounts[zoomCard.key] || 0}
+          onAdd={() => handleAddCard(zoomCard, zoomCard.version)}
+          onRemove={() => handleRemoveOne(zoomCard)}
         />
       )}
 
@@ -570,24 +587,8 @@ function DeckBuilder() {
 
       {/* 手機浮動按鈕 */}
       {!showWelcome && !zoomCard && isMobile && (
-        <button
-          onClick={() => setDeckVisible(!deckVisible)}
-          style={{
-            position: "fixed", bottom: "24px", right: "24px",
-            zIndex: 9999, background: "#3d2d55",
-            border: "1px solid #6b3fa0", color: "#e9d5ff",
-            borderRadius: "50%", width: "60px", height: "60px",
-            display: "flex", flexDirection: "column",
-            alignItems: "center", justifyContent: "center",
-            boxShadow: "0 4px 20px rgba(0,0,0,0.4)",
-            cursor: "pointer",
-          }}
-        >
-          {deckVisible
-            ? <><span style={{ fontSize: "20px" }}>✕</span><span style={{ fontSize: "9px", marginTop: "2px" }}>收起</span></>
-            : <><Folder size={20} /><span style={{ fontSize: "9px", marginTop: "2px" }}>我的牌組</span></>
-          }
-        </button>
+        <FloatingDeckButton open={deckVisible} onToggle={() => setDeckVisible(v => !v)}
+          count={oshiCards.length + deckCards.length + energyCards.length} />
       )}
 
       {showDrawHand && (

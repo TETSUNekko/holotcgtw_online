@@ -113,6 +113,32 @@ cd client && VITE_TOURNAMENT_BASE=http://localhost:5180/ npx vite
   - 中間：原圖＋翻譯圖。
   - 下方：← 下載／露天／蝦皮 →。左右箭頭不再壓在卡圖上。桌機版維持兩側箭頭。
 - 順便修掉 ZoomModal 在 early return 之後才呼叫 `useState` 的 hook 順序問題。
+
+**點卡片看詳細、「＋／－」加減卡**（2026-12-17，取代左上角放大鏡）：
+- 卡片列表（[CardArea.jsx](client/src/components/DeckBuilder/CardArea.jsx)）：
+  - 點卡片＝開詳細資訊。
+  - 右下角紫色「＋」（`.card-add-btn`）＝加一張。
+  - 左上角「×N」＝牌組裡這個版本的張數（`deckCounts`，以 key 計）。
+- 牌組區（[DeckArea.jsx](client/src/components/DeckBuilder/DeckArea.jsx)）：
+  - 點卡片＝開詳細資訊。
+  - 右下角紅色「－」（`.card-remove-btn`）＝移除一張。
+  - 這個「－」不放右上角，因為右上角有限制卡的「!」。
+- 詳細資訊（ZoomModal）收到 `deckCount／onAdd／onRemove` 才顯示「－ 牌組中 N 張 ＋」，所以規則 Q&A 頁不會出現。
+- 鍵盤操作統一由 ZoomModal 處理：Esc、←→、+／-。RulesView 原本自己的方向鍵處理已移除，不然會一次跳兩張。
+- DeckBuilder 的 zoom 狀態是 `{ source, card }`：
+  - `source` 為 `"cards"` 時，←→ 依篩選結果翻。
+  - `source` 為 `"deck"` 時，←→ 在牌組不重複的卡（`deckUnique`）裡翻。
+  - 位置用 key 去找，把卡減到 0 張時視窗仍顯示原本那張，箭頭則停用。
+- `handleRemoveOne` 移除同 key 的最後一張。
+- CardImage 的放大鏡改成有傳 `onZoom` 才顯示，目前只剩起手測試視窗在用。
+- ＋／－ 一律用 lucide 的 `Plus`／`Minus` SVG，不用文字「+」：文字會被字型基線帶歪，在圓形按鈕裡看起來不置中。
+
+**手機「我的牌組」浮動按鈕可拖曳**（2026-12-18）：
+- 元件是 [FloatingDeckButton.jsx](client/src/components/DeckBuilder/FloatingDeckButton.jsx)，像 iPhone 輔助觸控。
+- 拖曳超過 6px 才算拖，否則當作點擊開關牌組。
+- 放開後貼齊左／右邊，位置存在 localStorage 的 `fabPos`（`{side, y}`）。
+- 按鈕右上角顯示牌組總張數。
+- 用 pointer events 加 `touch-action: none`，拖曳時不會捲動頁面。
 選單頂端頭像直接用 `public/favicon.png`（紅蘿蔔），hover 晃動的動畫在 `index.css` 的 `.sidenav-logo`。
 點頭像會回到首頁（組牌頁）。「組牌」的圖示是 `public/nav-builder.webp`：從白エール卡（`webpcards/energy/hY01-001_C.webp`）中間的 hololive 標誌裁成 96px 圓形（ImageMagick：`-crop 150x150+114+118 -resize 96x96` 再套圓形遮罩）。`ITEMS` 有 `img` 就顯示圖片，沒有就用 `icon` emoji。
 

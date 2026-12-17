@@ -52,7 +52,8 @@ export default function CardImage({ card, version, className, style, onZoom, onC
         </div>
       )}
 
-      {/* 放大鏡按鈕 */}
+      {/* 放大鏡按鈕（只有傳 onZoom 時顯示；卡片列表／牌組區改成點卡片本身開詳細資訊） */}
+      {onZoom && (
       <button
         style={{
           position: "absolute", top: 0, left: 0,
@@ -68,6 +69,7 @@ export default function CardImage({ card, version, className, style, onZoom, onC
       >
         <ZoomIn size={14} />
       </button>
+      )}
 
       {/* 限制卡提示 */}
       {warningMap[card.id] && (
