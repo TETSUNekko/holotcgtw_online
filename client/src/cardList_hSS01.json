@@ -1,0 +1,44 @@
+[
+  {
+    "id": "hBP07-065",
+    "type": "Member",
+    "name": "AZKi",
+    "hp": "190",
+    "imageFolder": "hSS01/",
+    "color": ["purple"],
+    "grade": "1st",
+    "searchKeywords": ["AZKi"],
+    "skillType": "",
+    "versions": ["_SR.png"],
+    "tags": ["JP", "0期生", "歌"],
+    "effectType": ""
+  },
+  {
+    "id": "hBP09-079",
+    "type": "Member",
+    "name": "雪花ラミィ",
+    "hp": "160",
+    "imageFolder": "hSS01/",
+    "color": ["yellow"],
+    "grade": "1st",
+    "searchKeywords": ["雪花ラミィ", "雪花菈米", "Yukihana Lamy"],
+    "skillType": "",
+    "versions": ["_SR.png"],
+    "tags": ["JP", "5期生", "半精靈", "酒"],
+    "effectType": "Bloom"
+  },
+  {
+    "id": "hEB01-022",
+    "type": "Member",
+    "name": "博衣こより",
+    "hp": "140",
+    "imageFolder": "hSS01/",
+    "color": ["yellow"],
+    "grade": "1st",
+    "searchKeywords": ["博衣こより", "博衣小夜璃", "博衣可佑理", "Hakui Koyori"],
+    "skillType": "",
+    "versions": ["_SR_02.png"],
+    "tags": ["JP", "秘密結社holoX", "獸耳", "夏季"],
+    "effectType": "Bloom"
+  }
+]

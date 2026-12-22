@@ -25,6 +25,7 @@ const FOLDER_JSON = {
   '2025Live_Set': 'cardList_2025Live_Set.json', hCO02: 'cardList_hCO02.json', hCO03: 'cardList_hCO03.json',
   Twin_Wafer: 'cardList_TwinWafer.json',
   hCS01: 'cardList_hCS01.json',
+  hSS01: 'cardList_hSS01.json',
 };
 
 const VERSION_ORDER = ["_C","_C_2","_C_02","_02_C","_U","_U_2","_U_02","_S","_02_S","_S_02","_SY",

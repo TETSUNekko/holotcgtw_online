@@ -39,6 +39,7 @@ import energyCardList from "../cardList_hY.json";
 import CardListYS01 from "../cardList_hYS01.json";
 import cardListPC from "../cardList_PC_Set.json";
 import cardListCS01 from "../cardList_hCS01.json";
+import cardListSS01 from "../cardList_hSS01.json";
 import cardListPR from "../cardList_PR.json";
 import cardList2025Live from "../cardList_2025Live_Set.json";
 import cardListCO02 from "../cardList_hCO02.json";
@@ -55,7 +56,7 @@ export const cardSets = [
   cardListSD11, cardListSD12, cardListSD13, cardListSD14, cardListSD15,
   cardListSD16, cardListSD17, cardListSD18, cardListSD19, cardListSD20,
   cardListSD21,
-  cardListPR, cardListBD24, energyCardList, CardListYS01, cardListPC, cardListCS01, cardList2025Live, cardListCO02, cardListCO03, cardListTwinWafer
+  cardListPR, cardListBD24, energyCardList, CardListYS01, cardListPC, cardListCS01, cardListSS01, cardList2025Live, cardListCO02, cardListCO03, cardListTwinWafer
 ];
 
 // 🔹 集中管理標籤

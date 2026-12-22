@@ -8,7 +8,7 @@
     "color": ["white"],
     "searchKeywords": ["獅白ぼたん", "獅白牡丹", "Shishiro Botan"],
     "skillType": "",
-    "versions": ["_OSR.png"],
+    "versions": ["_OSR.png", "_OUR.png"],
     "tags": "",
     "grade": ""
   },
@@ -21,7 +21,7 @@
     "color": ["green"],
     "searchKeywords": ["アユンダ・リス", "阿芸達·栗絲", "Ayunda Risu"],
     "skillType": "",
-    "versions": ["_OSR.png"],
+    "versions": ["_SEC.png", "_OSR.png", "_OUR.png"],
     "tags": "",
     "grade": ""
   },
@@ -34,7 +34,7 @@
     "color": ["red"],
     "searchKeywords": ["アキ・ローゼンタール", "亞綺·羅森塔爾", "Aki Rosenthal"],
     "skillType": "",
-    "versions": ["_OSR.png"],
+    "versions": ["_SEC.png", "_OSR.png", "_OUR.png"],
     "tags": "",
     "grade": ""
   },
@@ -47,7 +47,7 @@
     "color": ["blue"],
     "searchKeywords": ["儒烏風亭らでん", "儒烏風亭螺鈿", "Juufuutei Raden"],
     "skillType": "",
-    "versions": ["_OSR.png"],
+    "versions": ["_SEC.png", "_OSR.png", "_OUR.png"],
     "tags": "",
     "grade": ""
   },
@@ -60,7 +60,7 @@
     "color": ["purple"],
     "searchKeywords": ["一条莉々華", "一條莉莉華", "Ichijou Ririka"],
     "skillType": "",
-    "versions": ["_OSR.png"],
+    "versions": ["_SEC.png", "_OSR.png", "_OUR.png"],
     "tags": "",
     "grade": ""
   },
@@ -73,7 +73,7 @@
     "color": ["yellow"],
     "searchKeywords": ["鈴鳴つづり", "鈴鳴綴", "Suzunari Tsuzuri"],
     "skillType": "",
-    "versions": ["_OSR.png"],
+    "versions": ["_OSR.png", "_OUR.png"],
     "tags": "",
     "grade": ""
   },
@@ -101,7 +101,7 @@
     "grade": "debut",
     "searchKeywords": ["獅白ぼたん", "獅白牡丹", "Shishiro Botan"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["JP", "5期生", "獸耳", "射手"],
     "effectType": ""
   },
@@ -129,7 +129,7 @@
     "grade": "1st",
     "searchKeywords": ["獅白ぼたん", "獅白牡丹", "Shishiro Botan"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["JP", "5期生", "獸耳", "射手"],
     "effectType": "Bloom"
   },
@@ -143,7 +143,7 @@
     "grade": "1st",
     "searchKeywords": ["獅白ぼたん", "獅白牡丹", "Shishiro Botan"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["JP", "5期生", "獸耳", "射手"],
     "effectType": "Gift"
   },
@@ -157,7 +157,7 @@
     "grade": "1st",
     "searchKeywords": ["獅白ぼたん", "獅白牡丹", "Shishiro Botan"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["JP", "5期生", "獸耳", "射手"],
     "effectType": "Collaboration"
   },
@@ -171,7 +171,7 @@
     "grade": "2nd",
     "searchKeywords": ["獅白ぼたん", "獅白牡丹", "Shishiro Botan"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["JP", "5期生", "獸耳", "射手"],
     "effectType": "Collaboration"
   },
@@ -185,7 +185,7 @@
     "grade": "2nd",
     "searchKeywords": ["獅白ぼたん", "獅白牡丹", "Shishiro Botan"],
     "skillType": "",
-    "versions": ["_RR.png"],
+    "versions": ["_RR.png", "_SR.png", "_UR.png"],
     "tags": ["JP", "5期生", "獸耳", "射手"],
     "effectType": ""
   },
@@ -199,7 +199,7 @@
     "grade": "2nd",
     "searchKeywords": ["大空スバル", "大空昴", "Ozora Subaru"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["JP", "2期生", "鳥"],
     "effectType": "Collaboration"
   },
@@ -213,7 +213,7 @@
     "grade": "debut",
     "searchKeywords": ["兔田ぺこら", "兔田佩可拉", "Usada Pekora"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["JP", "3期生", "獸耳"],
     "effectType": "Collaboration"
   },
@@ -227,7 +227,7 @@
     "grade": "buzz",
     "searchKeywords": ["兔田ぺこら", "兔田佩可拉", "Usada Pekora"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["JP", "3期生", "獸耳"],
     "effectType": "Gift"
   },
@@ -241,7 +241,7 @@
     "grade": "2nd",
     "searchKeywords": ["兔田ぺこら", "兔田佩可拉", "Usada Pekora"],
     "skillType": "",
-    "versions": ["_RR.png"],
+    "versions": ["_RR.png", "_SR.png", "_UR.png"],
     "tags": ["JP", "3期生", "獸耳"],
     "effectType": "Collaboration"
   },
@@ -255,7 +255,7 @@
     "grade": "2nd",
     "searchKeywords": ["IRyS"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["EN", "Promise", "歌"],
     "effectType": "Collaboration"
   },
@@ -269,7 +269,7 @@
     "grade": "2nd",
     "searchKeywords": ["轟はじめ", "轟一", "Todoroki Hajime"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["DEV_IS", "ReGLOSS", "嬰兒"],
     "effectType": "Gift"
   },
@@ -311,7 +311,7 @@
     "grade": "debut",
     "searchKeywords": ["獅白ぼたん", "獅白牡丹", "Shishiro Botan"],
     "skillType": "",
-    "versions": ["_C_02.png"],
+    "versions": ["_C_02.png", "_HR.png"],
     "tags": ["JP", "5期生", "獸耳", "射手"],
     "effectType": ""
   },
@@ -325,7 +325,7 @@
     "grade": "debut",
     "searchKeywords": ["儒烏風亭らでん", "儒烏風亭螺鈿", "Juufuutei Raden"],
     "skillType": "",
-    "versions": ["_C_02.png"],
+    "versions": ["_C_02.png", "_HR.png"],
     "tags": ["DEV_IS", "ReGLOSS", "酒"],
     "effectType": ""
   },
@@ -339,7 +339,7 @@
     "grade": "debut",
     "searchKeywords": ["アユンダ・リス", "阿芸達·栗絲", "Ayunda Risu"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["ID", "ID1期生", "獸耳", "歌"],
     "effectType": "Collaboration"
   },
@@ -367,7 +367,7 @@
     "grade": "1st",
     "searchKeywords": ["アユンダ・リス", "阿芸達·栗絲", "Ayunda Risu"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["ID", "ID1期生", "獸耳", "歌"],
     "effectType": "Collaboration"
   },
@@ -381,7 +381,7 @@
     "grade": "buzz",
     "searchKeywords": ["アユンダ・リス", "阿芸達·栗絲", "Ayunda Risu"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["ID", "ID1期生", "獸耳", "歌"],
     "effectType": ""
   },
@@ -395,7 +395,7 @@
     "grade": "1st",
     "searchKeywords": ["アユンダ・リス", "阿芸達·栗絲", "Ayunda Risu"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["ID", "ID1期生", "獸耳", "歌"],
     "effectType": "Bloom"
   },
@@ -409,7 +409,7 @@
     "grade": "2nd",
     "searchKeywords": ["アユンダ・リス", "阿芸達·栗絲", "Ayunda Risu"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["ID", "ID1期生", "獸耳", "歌"],
     "effectType": "Bloom"
   },
@@ -423,7 +423,7 @@
     "grade": "2nd",
     "searchKeywords": ["アユンダ・リス", "阿芸達·栗絲", "Ayunda Risu"],
     "skillType": "",
-    "versions": ["_RR.png"],
+    "versions": ["_RR.png", "_SR.png", "_UR.png"],
     "tags": ["ID", "ID1期生", "獸耳", "歌"],
     "effectType": "Gift"
   },
@@ -437,7 +437,7 @@
     "grade": "2nd",
     "searchKeywords": ["白銀ノエル", "白銀諾艾爾", "Shirogane Noel"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["JP", "3期生", "酒"],
     "effectType": "Bloom"
   },
@@ -451,7 +451,7 @@
     "grade": "debut",
     "searchKeywords": ["姫森ルーナ", "姬森璐娜", "Himemori Luna"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["JP", "4期生", "嬰兒"],
     "effectType": "Collaboration"
   },
@@ -465,7 +465,7 @@
     "grade": "1st",
     "searchKeywords": ["姫森ルーナ", "姬森璐娜", "Himemori Luna"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["JP", "4期生", "嬰兒"],
     "effectType": "Bloom"
   },
@@ -479,7 +479,7 @@
     "grade": "2nd",
     "searchKeywords": ["姫森ルーナ", "姬森璐娜", "Himemori Luna"],
     "skillType": "",
-    "versions": ["_RR.png"],
+    "versions": ["_RR.png", "_SR.png", "_UR.png"],
     "tags": ["JP", "4期生", "嬰兒"],
     "effectType": "Collaboration"
   },
@@ -493,7 +493,7 @@
     "grade": "1st",
     "searchKeywords": ["セシリア・イマーグリーン", "塞西莉亞·伊默格林", "Cecilia Immergreen"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["EN", "Justice", "語言學"],
     "effectType": "Bloom"
   },
@@ -507,7 +507,7 @@
     "grade": "buzz",
     "searchKeywords": ["輪堂千速", "輪堂千速", "Rindo Chihaya"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["DEV_IS", "FLOW GLOW"],
     "effectType": "Bloom"
   },
@@ -521,7 +521,7 @@
     "grade": "debut",
     "searchKeywords": ["一条莉々華", "一條莉莉華", "Ichijou Ririka"],
     "skillType": "",
-    "versions": ["_C_02.png"],
+    "versions": ["_C_02.png", "_HR.png"],
     "tags": ["DEV_IS", "ReGLOSS", "料理", "語言學"],
     "effectType": ""
   },
@@ -535,7 +535,7 @@
     "grade": "debut",
     "searchKeywords": ["アキ・ローゼンタール", "亞綺·羅森塔爾", "Aki Rosenthal"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["JP", "1期生", "半精靈", "酒"],
     "effectType": "Gift"
   },
@@ -563,7 +563,7 @@
     "grade": "1st",
     "searchKeywords": ["アキ・ローゼンタール", "亞綺·羅森塔爾", "Aki Rosenthal"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["JP", "1期生", "半精靈", "酒"],
     "effectType": "Bloom"
   },
@@ -577,7 +577,7 @@
     "grade": "1st",
     "searchKeywords": ["アキ・ローゼンタール", "亞綺·羅森塔爾", "Aki Rosenthal"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["JP", "1期生", "半精靈", "酒"],
     "effectType": "Gift"
   },
@@ -591,7 +591,7 @@
     "grade": "buzz",
     "searchKeywords": ["アキ・ローゼンタール", "亞綺·羅森塔爾", "Aki Rosenthal"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["JP", "1期生", "半精靈", "酒"],
     "effectType": "Gift"
   },
@@ -605,7 +605,7 @@
     "grade": "2nd",
     "searchKeywords": ["アキ・ローゼンタール", "亞綺·羅森塔爾", "Aki Rosenthal"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["JP", "1期生", "半精靈", "酒"],
     "effectType": "Collaboration"
   },
@@ -619,7 +619,7 @@
     "grade": "2nd",
     "searchKeywords": ["アキ・ローゼンタール", "亞綺·羅森塔爾", "Aki Rosenthal"],
     "skillType": "",
-    "versions": ["_RR.png"],
+    "versions": ["_RR.png", "_SR.png", "_UR.png"],
     "tags": ["JP", "1期生", "半精靈", "酒"],
     "effectType": "Gift"
   },
@@ -633,7 +633,7 @@
     "grade": "1st",
     "searchKeywords": ["さくらみこ", "櫻巫女", "Sakura Miko"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["JP", "0期生", "嬰兒"],
     "effectType": ""
   },
@@ -647,7 +647,7 @@
     "grade": "1st",
     "searchKeywords": ["カエラ・コヴァルスキア", "卡艾拉·科瓦爾斯基婭", "Kaela Kovalskia"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["ID", "ID3期生"],
     "effectType": "Collaboration"
   },
@@ -661,7 +661,7 @@
     "grade": "2nd",
     "searchKeywords": ["モココ・アビスガード", "茸茸·阿比斯加德", "Mococo Abyssgard"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["EN", "Advent", "獸耳"],
     "effectType": "Bloom"
   },
@@ -675,7 +675,7 @@
     "grade": "debut",
     "searchKeywords": ["百灯キョーコ", "百燈響子", "Hyakuto Kyoko"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["玩樂★巡遊隊！"],
     "effectType": "Collaboration"
   },
@@ -689,7 +689,7 @@
     "grade": "1st",
     "searchKeywords": ["百灯キョーコ", "百燈響子", "Hyakuto Kyoko"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["玩樂★巡遊隊！"],
     "effectType": "Gift"
   },
@@ -703,9 +703,23 @@
     "grade": "2nd",
     "searchKeywords": ["百灯キョーコ", "百燈響子", "Hyakuto Kyoko"],
     "skillType": "",
-    "versions": ["_RR.png"],
+    "versions": ["_RR.png", "_SR.png", "_UR.png"],
     "tags": ["玩樂★巡遊隊！"],
     "effectType": "Bloom"
+  },
+  {
+    "id": "hBP04-050",
+    "type": "Member",
+    "name": "シオリ・ノヴェラ",
+    "hp": "110",
+    "imageFolder": "hBP10/",
+    "color": ["blue"],
+    "grade": "debut",
+    "searchKeywords": ["シオリ・ノヴェラ", "詩織·諾薇拉", "Shiori Novella"],
+    "skillType": "",
+    "versions": ["_HR.png"],
+    "tags": ["EN", "Advent"],
+    "effectType": ""
   },
   {
     "id": "hBP10-046",
@@ -717,7 +731,7 @@
     "grade": "debut",
     "searchKeywords": ["儒烏風亭らでん", "儒烏風亭螺鈿", "Juufuutei Raden"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["DEV_IS", "ReGLOSS", "酒"],
     "effectType": ""
   },
@@ -745,7 +759,7 @@
     "grade": "1st",
     "searchKeywords": ["儒烏風亭らでん", "儒烏風亭螺鈿", "Juufuutei Raden"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["DEV_IS", "ReGLOSS", "酒"],
     "effectType": "Collaboration"
   },
@@ -759,7 +773,7 @@
     "grade": "1st",
     "searchKeywords": ["儒烏風亭らでん", "儒烏風亭螺鈿", "Juufuutei Raden"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["DEV_IS", "ReGLOSS", "酒"],
     "effectType": "Gift"
   },
@@ -773,7 +787,7 @@
     "grade": "1st",
     "searchKeywords": ["儒烏風亭らでん", "儒烏風亭螺鈿", "Juufuutei Raden"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["DEV_IS", "ReGLOSS", "酒"],
     "effectType": "Bloom"
   },
@@ -787,7 +801,7 @@
     "grade": "2nd",
     "searchKeywords": ["儒烏風亭らでん", "儒烏風亭螺鈿", "Juufuutei Raden"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["DEV_IS", "ReGLOSS", "酒"],
     "effectType": "Collaboration"
   },
@@ -801,7 +815,7 @@
     "grade": "2nd",
     "searchKeywords": ["儒烏風亭らでん", "儒烏風亭螺鈿", "Juufuutei Raden"],
     "skillType": "",
-    "versions": ["_RR.png"],
+    "versions": ["_RR.png", "_SR.png", "_UR.png"],
     "tags": ["DEV_IS", "ReGLOSS", "酒"],
     "effectType": "Gift"
   },
@@ -815,7 +829,7 @@
     "grade": "1st",
     "searchKeywords": ["常闇トワ", "常闇永遠", "Tokoyami Towa"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["JP", "4期生", "歌", "射手"],
     "effectType": "Collaboration"
   },
@@ -829,7 +843,7 @@
     "grade": "1st",
     "searchKeywords": ["シオリ・ノヴェラ", "詩織·諾薇拉", "Shiori Novella"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["EN", "Advent"],
     "effectType": "Bloom"
   },
@@ -843,7 +857,7 @@
     "grade": "2nd",
     "searchKeywords": ["フワワ・アビスガード", "軟軟·阿比斯加德", "Fuwawa Abyssgard"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["EN", "Advent", "獸耳"],
     "effectType": "Bloom"
   },
@@ -857,7 +871,7 @@
     "grade": "1st",
     "searchKeywords": ["水宮枢", "水宮樞", "Mizumiya Su"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["DEV_IS", "FLOW GLOW"],
     "effectType": "Bloom"
   },
@@ -871,7 +885,7 @@
     "grade": "buzz",
     "searchKeywords": ["水宮枢", "水宮樞", "Mizumiya Su"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["DEV_IS", "FLOW GLOW"],
     "effectType": "Gift"
   },
@@ -885,7 +899,7 @@
     "grade": "2nd",
     "searchKeywords": ["水宮枢", "水宮樞", "Mizumiya Su"],
     "skillType": "",
-    "versions": ["_RR.png"],
+    "versions": ["_RR.png", "_SR.png", "_UR.png"],
     "tags": ["DEV_IS", "FLOW GLOW"],
     "effectType": "Collaboration"
   },
@@ -913,7 +927,7 @@
     "grade": "debut",
     "searchKeywords": ["一条莉々華", "一條莉莉華", "Ichijou Ririka"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["DEV_IS", "ReGLOSS", "料理", "語言學"],
     "effectType": ""
   },
@@ -941,7 +955,7 @@
     "grade": "1st",
     "searchKeywords": ["一条莉々華", "一條莉莉華", "Ichijou Ririka"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["DEV_IS", "ReGLOSS", "料理", "語言學"],
     "effectType": ""
   },
@@ -955,7 +969,7 @@
     "grade": "1st",
     "searchKeywords": ["一条莉々華", "一條莉莉華", "Ichijou Ririka"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["DEV_IS", "ReGLOSS", "料理", "語言學"],
     "effectType": "Bloom"
   },
@@ -969,7 +983,7 @@
     "grade": "1st",
     "searchKeywords": ["一条莉々華", "一條莉莉華", "Ichijou Ririka"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["DEV_IS", "ReGLOSS", "料理", "語言學"],
     "effectType": "Collaboration"
   },
@@ -983,7 +997,7 @@
     "grade": "2nd",
     "searchKeywords": ["一条莉々華", "一條莉莉華", "Ichijou Ririka"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["DEV_IS", "ReGLOSS", "料理", "語言學"],
     "effectType": "Gift"
   },
@@ -997,7 +1011,7 @@
     "grade": "2nd",
     "searchKeywords": ["一条莉々華", "一條莉莉華", "Ichijou Ririka"],
     "skillType": "",
-    "versions": ["_RR.png"],
+    "versions": ["_RR.png", "_SR.png", "_UR.png"],
     "tags": ["DEV_IS", "ReGLOSS", "料理", "語言學"],
     "effectType": "Bloom"
   },
@@ -1011,7 +1025,7 @@
     "grade": "2nd",
     "searchKeywords": ["鷹嶺ルイ", "鷹嶺琉依", "Takane Rui"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["JP", "秘密結社holoX", "鳥", "酒"],
     "effectType": "Gift"
   },
@@ -1025,7 +1039,7 @@
     "grade": "2nd",
     "searchKeywords": ["一伊那尓栖", "一伊那尔栖", "Ninomae Ina'nis"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["EN", "Myth", "畫", "海"],
     "effectType": "Gift"
   },
@@ -1039,7 +1053,7 @@
     "grade": "buzz",
     "searchKeywords": ["綺々羅々ヴィヴィ", "綺綺羅羅薇薇", "Kikirara Vivi"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["DEV_IS", "FLOW GLOW"],
     "effectType": "Bloom"
   },
@@ -1053,7 +1067,7 @@
     "grade": "debut",
     "searchKeywords": ["熱千めら", "熱千玫拉", "Achichi Mela"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["玩樂★巡遊隊！"],
     "effectType": "Gift"
   },
@@ -1067,7 +1081,7 @@
     "grade": "1st",
     "searchKeywords": ["熱千めら", "熱千玫拉", "Achichi Mela"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["玩樂★巡遊隊！"],
     "effectType": "Bloom"
   },
@@ -1081,9 +1095,23 @@
     "grade": "2nd",
     "searchKeywords": ["熱千めら", "熱千玫拉", "Achichi Mela"],
     "skillType": "",
-    "versions": ["_RR.png"],
+    "versions": ["_RR.png", "_SR.png", "_UR.png"],
     "tags": ["玩樂★巡遊隊！"],
     "effectType": "Gift"
+  },
+  {
+    "id": "hSD10-007",
+    "type": "Member",
+    "name": "綺々羅々ヴィヴィ",
+    "hp": "120",
+    "imageFolder": "hBP10/",
+    "color": ["purple"],
+    "grade": "debut",
+    "searchKeywords": ["綺々羅々ヴィヴィ", "綺綺羅羅薇薇", "Kikirara Vivi"],
+    "skillType": "",
+    "versions": ["_HR.png"],
+    "tags": ["DEV_IS", "FLOW GLOW"],
+    "effectType": ""
   },
   {
     "id": "hBP03-073",
@@ -1109,7 +1137,7 @@
     "grade": "debut",
     "searchKeywords": ["鈴鳴つづり", "鈴鳴綴", "Suzunari Tsuzuri"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["玩樂★巡遊隊！"],
     "effectType": ""
   },
@@ -1137,7 +1165,7 @@
     "grade": "1st",
     "searchKeywords": ["鈴鳴つづり", "鈴鳴綴", "Suzunari Tsuzuri"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["玩樂★巡遊隊！"],
     "effectType": "Collaboration"
   },
@@ -1151,7 +1179,7 @@
     "grade": "1st",
     "searchKeywords": ["鈴鳴つづり", "鈴鳴綴", "Suzunari Tsuzuri"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["玩樂★巡遊隊！"],
     "effectType": "Bloom"
   },
@@ -1165,7 +1193,7 @@
     "grade": "buzz",
     "searchKeywords": ["鈴鳴つづり", "鈴鳴綴", "Suzunari Tsuzuri"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["玩樂★巡遊隊！"],
     "effectType": "Gift"
   },
@@ -1179,7 +1207,7 @@
     "grade": "2nd",
     "searchKeywords": ["鈴鳴つづり", "鈴鳴綴", "Suzunari Tsuzuri"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["玩樂★巡遊隊！"],
     "effectType": "Collaboration"
   },
@@ -1193,7 +1221,7 @@
     "grade": "2nd",
     "searchKeywords": ["鈴鳴つづり", "鈴鳴綴", "Suzunari Tsuzuri"],
     "skillType": "",
-    "versions": ["_RR.png"],
+    "versions": ["_RR.png", "_SR.png", "_UR.png"],
     "tags": ["玩樂★巡遊隊！"],
     "effectType": "Gift"
   },
@@ -1207,7 +1235,7 @@
     "grade": "1st",
     "searchKeywords": ["雪花ラミィ", "雪花菈米", "Yukihana Lamy"],
     "skillType": "",
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["JP", "5期生", "半精靈", "酒"],
     "effectType": "Gift"
   },
@@ -1221,7 +1249,7 @@
     "grade": "2nd",
     "searchKeywords": ["ジジ・ムリン", "琪琪·沐林", "Gigi Murin"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["EN", "Justice"],
     "effectType": "Gift"
   },
@@ -1235,7 +1263,7 @@
     "grade": "2nd",
     "searchKeywords": ["音乃瀨奏", "音乃瀨奏", "Otonose Kanade"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["DEV_IS", "ReGLOSS", "歌"],
     "effectType": "Gift"
   },
@@ -1249,7 +1277,7 @@
     "grade": "debut",
     "searchKeywords": ["虎金妃笑虎", "虎金妃笑虎", "Koganei Niko"],
     "skillType": "",
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["DEV_IS", "FLOW GLOW"],
     "effectType": "Collaboration"
   },
@@ -1263,7 +1291,7 @@
     "grade": "buzz",
     "searchKeywords": ["虎金妃笑虎", "虎金妃笑虎", "Koganei Niko"],
     "skillType": "",
-    "versions": ["_R.png"],
+    "versions": ["_R.png", "_SR.png"],
     "tags": ["DEV_IS", "FLOW GLOW"],
     "effectType": "Bloom"
   },
@@ -1277,7 +1305,7 @@
     "grade": "2nd",
     "searchKeywords": ["虎金妃笑虎", "虎金妃笑虎", "Koganei Niko"],
     "skillType": "",
-    "versions": ["_RR.png"],
+    "versions": ["_RR.png", "_SR.png", "_UR.png"],
     "tags": ["DEV_IS", "FLOW GLOW"],
     "effectType": "Gift"
   },
@@ -1296,6 +1324,20 @@
     "effectType": ""
   },
   {
+    "id": "hSD13-008",
+    "type": "Member",
+    "name": "ジジ・ムリン",
+    "hp": "100",
+    "imageFolder": "hBP10/",
+    "color": ["yellow"],
+    "grade": "debut",
+    "searchKeywords": ["ジジ・ムリン", "琪琪·沐林", "Gigi Murin"],
+    "skillType": "",
+    "versions": ["_HR.png"],
+    "tags": ["EN", "Justice"],
+    "effectType": "Collaboration"
+  },
+  {
     "id": "hBP04-091",
     "type": "Support",
     "name": "限界飯",
@@ -1303,8 +1345,19 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["event", "イベント", "限界飯", "一条莉々華", "一條莉莉華", "Ichijou Ririka"],
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S_02.png"],
     "tags": ["食物"]
+  },
+  {
+    "id": "hBP08-101",
+    "type": "Support",
+    "name": "We are ReGLOSS",
+    "imageFolder": "hBP10/",
+    "color": "",
+    "grade": "",
+    "searchKeywords": ["event", "イベント", "We are ReGLOSS"],
+    "versions": ["_SR.png"],
+    "tags": ["LIMITED"]
   },
   {
     "id": "hBP10-085",
@@ -1314,7 +1367,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["item", "アイテム", "バトルパソコン", "戰鬥電腦"],
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ""
   },
   {
@@ -1325,7 +1378,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["event", "イベント", "アユンダモード", "阿芸達模式"],
-    "versions": ["_B_U.png"],
+    "versions": ["_S.png", "_B_U.png"],
     "tags": ""
   },
   {
@@ -1336,7 +1389,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["event", "イベント", "言えぬ", "不能說"],
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["LIMITED"]
   },
   {
@@ -1347,7 +1400,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["event", "イベント", "お届け先（ターゲット）は――あなた、ですねっ？", "收件人(目標)－就是你吧？"],
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["LIMITED"]
   },
   {
@@ -1358,7 +1411,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["event", "イベント", "皆勤賞", "全勤獎"],
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["LIMITED"]
   },
   {
@@ -1380,7 +1433,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["event", "イベント", "月曜日ちゃん", "月曜日醬"],
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["LIMITED"]
   },
   {
@@ -1391,7 +1444,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["event", "イベント", "獅白杯"],
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["LIMITED"]
   },
   {
@@ -1413,7 +1466,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["event", "イベント", "儒烏風亭らでんの美術館巡り", "儒烏風亭螺鈿的美術館巡禮"],
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["文化"]
   },
   {
@@ -1424,7 +1477,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["event", "イベント", "チキン温め会場", "烤雞加熱會場"],
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["LIMITED"]
   },
   {
@@ -1435,7 +1488,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["event", "イベント", "貯金箱籠城ASMR", "固守存錢筒ASMR"],
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["LIMITED"]
   },
   {
@@ -1446,7 +1499,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["event", "イベント", "莉々華が作ったご飯食べられるよね？", "莉莉華做的飯可以吃對吧？"],
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ""
   },
   {
@@ -1457,7 +1510,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["event", "イベント", "Ririka's Kitchen"],
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["LIMITED"]
   },
   {
@@ -1468,7 +1521,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["tool", "ツール", "獅白ぼたんのアケコン", "獅白牡丹的街機搖桿"],
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ""
   },
   {
@@ -1479,7 +1532,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["tool", "ツール", "ティラノサウルス", "暴龍"],
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ["恐龍"]
   },
   {
@@ -1490,7 +1543,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["tool", "ツール", "プテラノドン", "無齒翼龍"],
-    "versions": ["_U.png"],
+    "versions": ["_U.png", "_S.png"],
     "tags": ["恐龍"]
   },
   {
@@ -1501,7 +1554,7 @@
     "color": "",
     "grade": "",
     "searchKeywords": ["tool", "ツール", "鈴鳴つづりのライフル", "鈴鳴綴的步槍"],
-    "versions": ["_C.png"],
+    "versions": ["_C.png", "_S.png"],
     "tags": ""
   }
 ]

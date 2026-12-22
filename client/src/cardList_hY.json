@@ -91,6 +91,13 @@
     "versions": ["_SY.png"]
   },
   {
+    "id": "hY01-016",
+    "type": "Energy",
+    "color": ["white"],
+    "imageFolder": "energy/",
+    "versions": ["_SY.png"]
+  },
+  {
     "id": "hY01-018",
     "type": "Energy",
     "color": ["white"],
@@ -197,6 +204,13 @@
   },
   {
     "id": "hY02-013",
+    "type": "Energy",
+    "color": ["green"],
+    "imageFolder": "energy/",
+    "versions": ["_SY.png"]
+  },
+  {
+    "id": "hY02-014",
     "type": "Energy",
     "color": ["green"],
     "imageFolder": "energy/",
@@ -322,6 +336,13 @@
     "versions": ["_P.png"]
   },
   {
+    "id": "hY03-019",
+    "type": "Energy",
+    "color": ["red"],
+    "imageFolder": "energy/",
+    "versions": ["_SY.png"]
+  },
+  {
     "id": "hY03-021",
     "type": "Energy",
     "color": ["red"],
@@ -434,6 +455,13 @@
     "versions": ["_P.png"]
   },
   {
+    "id": "hY04-016",
+    "type": "Energy",
+    "color": ["blue"],
+    "imageFolder": "energy/",
+    "versions": ["_SY.png"]
+  },
+  {
     "id": "hY04-018",
     "type": "Energy",
     "color": ["blue"],
@@ -532,6 +560,13 @@
     "versions": ["_SY.png"]
   },
   {
+    "id": "hY05-013",
+    "type": "Energy",
+    "color": ["purple"],
+    "imageFolder": "energy/",
+    "versions": ["_SY.png"]
+  },
+  {
     "id": "hY05-015",
     "type": "Energy",
     "color": ["purple"],
@@ -610,6 +645,13 @@
   },
   {
     "id": "hY06-012",
+    "type": "Energy",
+    "color": ["yellow"],
+    "imageFolder": "energy/",
+    "versions": ["_SY.png"]
+  },
+  {
+    "id": "hY06-013",
     "type": "Energy",
     "color": ["yellow"],
     "imageFolder": "energy/",

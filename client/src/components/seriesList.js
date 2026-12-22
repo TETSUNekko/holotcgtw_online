@@ -44,6 +44,7 @@ export const SERIES_LIST = [
   { value: "hCO02", label: "エクストリーマーカップ25-26 Final オフィシャルホロカコレクションA" },
   { value: "hCO03", label: "エクストリーマーカップ25-26 Final オフィシャルホロカコレクションB" },
   { value: "hCS01", label: "hCS01　1st Anniversary Celebration Set (OFFICIAL SHOP限定)" },
+  { value: "hSS01", label: "hSS01　クリスマススペシャルセット2026" },
   { value: "Twin_Wafer", label: "ツインウエハース" },
 ];
 
