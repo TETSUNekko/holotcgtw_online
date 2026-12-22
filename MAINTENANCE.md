@@ -158,6 +158,13 @@ Deck Log 代碼有 5 碼也有 6 碼，本站分享代碼也是 6 碼，沒辦�
 `handleImportCode`：5 碼或 Deck Log 網址 → 直接走 Deck Log；6 碼 → 先查本站 `/load/`，404 再改查 Deck Log。
 另外 `attachCardData` 找不到指定版本時，最後會退回同卡號任一版本，不會整張被略過（以前缺圖的卡會直接消失）。
 
+## ✨ S 閃卡特效（2026-12-22）
+
+S 稀有度是閃卡，但官方卡圖看不出來，所以用 [FoilOverlay.jsx](client/src/components/FoilOverlay.jsx) 在圖上疊 CSS 光澤＋「S」標記，不改圖檔。
+- 依版本名稱判斷（`_S`、`_S_02`、`_02_S`；不含 `_SR`／`_SY`／`_SEC`），新增的 S 卡會自動套用。
+- 樣式在 `index.css` 的 `.foil*`。上方屬性圖示與 HP 用 mask 避開，調濃時要確認屬性顏色沒有被染色。
+- 套用位置：CardImage（列表、牌組、起手測試）、ZoomModal（持續掃光）、大賽牌組內容。匯出圖片沒有特效。
+
 ## 🏠 網域首頁（Google 搜尋頭像）
 
 Google 搜尋的頭像與網站名稱只看網域首頁，不支援子目錄。所以另外建了 `TETSUNekko.github.io` repo，

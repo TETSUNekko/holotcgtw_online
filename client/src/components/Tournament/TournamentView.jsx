@@ -1,7 +1,8 @@
 // 大賽牌組：ブシナビ大賽結果 + Deck Log 牌表（資料由 fetch-tournaments.cjs 產生）
 import React, { useEffect, useMemo, useState } from "react";
-import { webpUrlFromKey } from "../../utils/imageIndex";
+import { parseKey, webpUrlFromKey } from "../../utils/imageIndex";
 import { C, chip, btn, PERIODS, SIZES, rankLabel, rankColor, CardThumb, TierBadge } from "./tourUi";
+import FoilOverlay from "../FoilOverlay";
 import { track } from "../../utils/track";
 import { loadIndex, loadDeck, TIERS, PREF, zhName, cardById, keyFor, fmtDate } from "./tournamentData";
 
@@ -116,11 +117,12 @@ function DeckModal({ entry, onClose, onImport }) {
         const key = keyFor(n, img);
         const url = key && webpUrlFromKey(key);
         return (
-          <div key={n + img} style={{ position: "relative" }} title={`${zhName(n)} ${n}`}>
+          <div key={n + img} className="foil-host" style={{ position: "relative" }} title={`${zhName(n)} ${n}`}>
             {url
               ? <img src={url} alt={n} loading="lazy" style={{ width: "100%", borderRadius: 6, display: "block" }} />
               : <div style={{ aspectRatio: "400/559", borderRadius: 6, background: C.panel2, color: C.sub, fontSize: 11,
                   display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center" }}>{n}<br />本站無圖</div>}
+            {url && <FoilOverlay version={parseKey(key)?.version} />}
             <span style={{ position: "absolute", right: 4, bottom: 4, background: "#000c", color: "#fff", fontSize: 12,
               fontWeight: 700, padding: "1px 7px", borderRadius: 10 }}>×{count}</span>
           </div>

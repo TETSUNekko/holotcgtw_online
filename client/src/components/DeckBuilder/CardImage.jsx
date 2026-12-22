@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { ZoomIn } from "lucide-react";
 import { webpUrlFromKey, ensureVersion } from "../../utils/imageIndex";
+import FoilOverlay from "../FoilOverlay";
 
 const warningMap = {
   //"hBP01-010": "限制卡（一副牌中只能有一張）",
@@ -17,7 +18,7 @@ const DEFER_MS = 150;
 // deferLoad：卡片要在畫面上停留 DEFER_MS 才開始下載。
 // 快速捲動時一閃而過的卡不會發出請求——Chrome 不會取消已移出 DOM 的圖片下載，
 // 這些請求會排在佇列前面，讓真正停下來那一頁的圖等很久。
-export default function CardImage({ card, version, className, style, onZoom, onClick, deferLoad = false }) {
+export default function CardImage({ card, version, className, style, onZoom, onClick, deferLoad = false, foilBadgeBottom }) {
   const safeVersion = ensureVersion(version || card.version);
   const imgSrc = card.key ? webpUrlFromKey(card.key) : null;
   const [ready, setReady] = useState(() => !deferLoad || loadedUrls.has(imgSrc));
@@ -29,6 +30,7 @@ export default function CardImage({ card, version, className, style, onZoom, onC
 
   return (
     <div
+      className="foil-host"
       style={{ position: "relative", width: "100%", height: "100%", ...style }}
       onClick={() => onClick && onClick(card, safeVersion)}
     >
@@ -51,6 +53,8 @@ export default function CardImage({ card, version, className, style, onZoom, onC
           缺圖
         </div>
       )}
+
+      {imgSrc && ready && <FoilOverlay version={safeVersion} badgeBottom={foilBadgeBottom} />}
 
       {/* 放大鏡按鈕（只有傳 onZoom 時顯示；卡片列表／牌組區改成點卡片本身開詳細資訊） */}
       {onZoom && (

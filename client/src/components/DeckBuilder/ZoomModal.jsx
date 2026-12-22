@@ -1,6 +1,7 @@
 // src/components/DeckBuilder/ZoomModal.jsx
 import { parseKey } from "../../utils/imageIndex";
 import { seriesLabel } from "../seriesList";
+import FoilOverlay from "../FoilOverlay";
 import { Plus, Minus } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 
@@ -205,9 +206,12 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext, deckCount = 0, onA
           </div>
           <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "row", alignItems: "center", gap: "8px" }}>
             <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", maxHeight: "100%" }}>
-              <img src={imageUrl} alt="原圖"
-                style={{ width: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: "8px" }}
-              />
+              <div style={{ position: "relative", width: "100%", display: "flex" }}>
+                <img src={imageUrl} alt="原圖"
+                  style={{ width: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: "8px" }}
+                />
+                <FoilOverlay version={entry?.version} animated badge={false} />
+              </div>
             </div>
             {primary && showTranslated && (
               <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", maxHeight: "100%" }}>
@@ -237,9 +241,12 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext, deckCount = 0, onA
           }}
           onClick={(e) => e.stopPropagation()}
         >
-          <img src={imageUrl} alt="原圖"
-            style={{ flex: "0 0 auto", height: IMG_H, width: "auto", maxWidth: "40vw", objectFit: "contain", borderRadius: "8px" }}
-          />
+          <div style={{ position: "relative", flex: "0 0 auto", display: "flex" }}>
+            <img src={imageUrl} alt="原圖"
+              style={{ height: IMG_H, width: "auto", maxWidth: "40vw", objectFit: "contain", borderRadius: "8px" }}
+            />
+            <FoilOverlay version={entry?.version} animated badge={false} />
+          </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", flex: "0 0 auto", maxWidth: "48vw" }}>
             {primary && showTranslated && (
               <img src={primary} alt="翻譯圖"
