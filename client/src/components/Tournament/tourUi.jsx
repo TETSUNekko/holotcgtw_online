@@ -17,6 +17,18 @@ export const btn = (color = C.accent) => ({
   border: `1px solid ${color}88`, background: `${color}1a`, color, whiteSpace: "nowrap",
 });
 
+// 單選切換器：一組選項連成一條，比一排獨立按鈕好辨認。options: [{ v, label }]
+export function Segmented({ label, options, value, onChange, title }) {
+  return (
+    <div className="seg" role="group" aria-label={label} title={title}>
+      <span className="seg-label">{label}</span>
+      <div className="seg-track">
+        {options.map(o => <button key={o.v} aria-pressed={o.v === value} onClick={() => onChange(o.v)}>{o.label}</button>)}
+      </div>
+    </div>
+  );
+}
+
 export const PERIODS = [
   { v: "14", label: "近 2 週" }, { v: "30", label: "近 1 個月" },
   { v: "90", label: "近 3 個月" }, { v: "all", label: "全部" },
