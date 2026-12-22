@@ -27,7 +27,7 @@ export const TIERS = {
   S: { label: "S", name: "頂級賽事", desc: "WGP 決勝、エクストリーマーカップ Final", color: "#f4c842" },
   A: { label: "A", name: "大型賽事", desc: "エリア予選、ぐるっとツアー、ブルームカップDX", color: "#f0739a" },
   B: { label: "B", name: "官方店賽", desc: "ブルームカップ、セレクションカップ", color: "#a78bfa" },
-  C: { label: "C", name: "一般店賽", desc: "店家自辦賽事、エントリーカップ", color: "#7c8aa5" },
+  C: { label: "C", name: "エントリーカップ", desc: "新彈發售時的店家賽事", color: "#7c8aa5" },
 };
 
 export const PREF = ["", "北海道", "青森", "岩手", "宮城", "秋田", "山形", "福島", "茨城", "栃木", "群馬",

@@ -66,7 +66,7 @@ const decklog = code => req(DL + code, {
 // S：WGP 決勝、エクストリーマーカップ Final、Grand Stage
 // A：エクストリーマーカップ エリア予選、ぐるっとツアー／トリオチャレンジ 決勝、ブルームカップDX
 // B：官方店賽（ブルームカップ、セレクションカップ）
-// C：一般店賽、エントリーカップ
+// C：エントリーカップ（及其他未列出的賽事）
 function tierOf(title) {
   const t = title || '';
   if (/WGP/.test(t) && !/ブルームカップ/.test(t)) return 'S';

@@ -217,7 +217,14 @@ export default function TournamentView({ deckCode, onOpenDeck, onCloseDeck, onCl
 
   const deckEntry = useMemo(() => deckCode && allEntries.find(e => e.m.d === deckCode), [deckCode, allEntries]);
 
-  const toggleTier = t => setTiers(p => p.includes(t) ? (p.length > 1 ? p.filter(x => x !== t) : p) : [...p, t]);
+  // 沒有任何賽事的等級不顯示按鈕（例如沒有エントリーカップ的期間），有新資料時會自動出現
+  const shownTiers = useMemo(() => Object.keys(TIERS).filter(k => data?.events.some(ev => ev.tier === k)), [data]);
+  // 至少保留一個「看得到的」等級
+  const toggleTier = t => setTiers(p => {
+    if (!p.includes(t)) return [...p, t];
+    const next = p.filter(x => x !== t);
+    return next.some(x => shownTiers.includes(x)) ? next : p;
+  });
 
   return (
     <div style={{ position: "fixed", top: 0, right: 0, bottom: 0, left, zIndex: 10000, background: C.bg, color: C.text, overflowY: "auto" }}>
@@ -248,7 +255,7 @@ export default function TournamentView({ deckCode, onOpenDeck, onCloseDeck, onCl
         {data && <>
           {/* 篩選 */}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
-            {Object.entries(TIERS).map(([k, t]) => (
+            {Object.entries(TIERS).filter(([k]) => shownTiers.includes(k)).map(([k, t]) => (
               <span key={k} style={chip(tiers.includes(k), t.color)} title={t.desc} onClick={() => toggleTier(k)}>{t.label}・{t.name}</span>
             ))}
           </div>
