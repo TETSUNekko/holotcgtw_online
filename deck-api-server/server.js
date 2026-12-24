@@ -99,10 +99,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // 字體註冊（@napi-rs/canvas 使用 GlobalFonts，內建 Skia 不依賴系統字體）
-const fontPath = path.join(__dirname, 'fonts', 'NotoSans-Bold.ttf');
+const fontPath = path.join(__dirname, 'fonts', 'NotoSans.ttf');
 console.log('[Font] registering:', fontPath, 'exists:', existsSync(fontPath));
 try {
-  GlobalFonts.registerFromPath(fontPath, 'NotoSans');
+  // 失敗時不會拋錯，只回傳空值，一定要檢查，否則會默默改用系統替代字體
+  if (!GlobalFonts.registerFromPath(fontPath, 'NotoSans')) throw new Error('not a valid font file');
   console.log('[Font] registered OK');
 } catch (e) {
   console.warn('[Font] registerFont failed:', e.message);
@@ -222,7 +223,7 @@ async function cleanExpiredCodes() {
 
 /* ===================== 5.5) 全域並行上限 =====================
    產圖與開瀏覽器很吃記憶體：同時最多 max 個，其餘排隊，排隊滿或等超過 20 秒就回 503。
-   名額等 fn 真正結束才釋放，與回應是否已逾時無關。 */
+   名額等 fn 真正結束才釋放，與回應是否已逾時無關。signal 只能取消還在排隊的，開始執行後就讓它做完。 */
 function createGate(name, max, maxQueue, maxWait = 20000) {
   let active = 0;
   const queue = [];
@@ -230,16 +231,17 @@ function createGate(name, max, maxQueue, maxWait = 20000) {
     console.warn(`[BUSY] ${name} active=${active} queue=${queue.length}`);
     return httpError(503, 'Server busy, please try again later');
   };
-  return async (fn) => {
+  return async (fn, signal) => {
     if (active < max) active++;
     else {
       if (queue.length >= maxQueue) throw busy();
       await new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-          queue.splice(queue.indexOf(enter), 1);
-          reject(busy());
-        }, maxWait);
-        const enter = () => { clearTimeout(timer); resolve(); };
+        const done = () => { clearTimeout(timer); signal.removeEventListener('abort', cancel); };
+        const leave = (err) => { done(); queue.splice(queue.indexOf(enter), 1); reject(err); };
+        const cancel = () => leave(clientGone());
+        const enter = () => { done(); resolve(); };
+        const timer = setTimeout(() => leave(busy()), maxWait);
+        signal.addEventListener('abort', cancel);
         queue.push(enter);
       });
     }
@@ -255,10 +257,55 @@ function createGate(name, max, maxQueue, maxWait = 20000) {
 const renderGate = createGate('render', 2, 10);
 const importGate = createGate('import', 2, 6);
 
-// 同一個 key 正在處理時共用同一個結果，不重複做
-function shareInFlight(map, key, fn) {
-  if (!map.has(key)) map.set(key, fn().finally(() => map.delete(key)));
-  return map.get(key);
+const clientGone = () => httpError(499, 'Client closed request'); // 對方已斷線，不會真的送出
+
+// 每個 IP 同時進行（含排隊）的工作數。產圖與匯入各算各的
+const ipActive = new Map();              // "名稱|IP" -> 數量
+function takeIpSlot(name, req, max) {
+  const ip = clientIp(req);
+  if (!ip) return () => {};
+  const key = `${name}|${ip}`;
+  const n = ipActive.get(key) || 0;
+  if (n >= max) {
+    console.warn(`[LIMIT] ${name} concurrent over ${max}`); // 不記 IP
+    throw httpError(429, 'Too many concurrent requests, please try again later');
+  }
+  ipActive.set(key, n + 1);
+  return () => {
+    const left = ipActive.get(key) - 1;
+    if (left) ipActive.set(key, left);
+    else ipActive.delete(key);
+  };
+}
+
+/* 產圖與匯入都從這裡進佇列。pending 內同一個 key 共用同一份工作，不重複做。
+   排隊中斷線就離開；所有等待者都離開，工作才取消。已開始的工作讓它做完（結果會進快取），
+   這段時間 IP 名額也不還，否則反覆「開始後斷線」就能繞過上限。 */
+async function runJob(req, res, { name, gate, perIp, pending = new Map(), key = '', fn }) {
+  if (res.destroyed) throw clientGone();
+  const release = takeIpSlot(name, req, perIp);
+  try {
+    let job = pending.get(key);
+    if (!job) {
+      job = { waiters: 0, started: false, ctl: new AbortController() };
+      pending.set(key, job);
+      const drop = () => { if (pending.get(key) === job) pending.delete(key); };
+      job.ctl.signal.addEventListener('abort', drop);
+      job.promise = gate(() => { job.started = true; return fn(); }, job.ctl.signal).finally(drop);
+    }
+    job.waiters++;
+    return await new Promise((resolve, reject) => {
+      const onClose = () => {
+        if (job.started) return;
+        reject(clientGone());
+        if (--job.waiters === 0) job.ctl.abort();
+      };
+      res.once('close', onClose);
+      job.promise.then(resolve, reject).finally(() => res.off('close', onClose));
+    });
+  } finally {
+    release();
+  }
 }
 
 /* ===================== 6) 健康檢查 ===================== */
@@ -324,7 +371,7 @@ app.get('/load/:code', async (req, res, next) => {
 
 /* ===================== 8) 五碼 decklog 匯入 ===================== */
 const importCache = new Map();           // code -> { data, ts }
-const importPending = new Map();         // code -> Promise
+const importPending = new Map();         // code -> 進行中的工作（見 runJob）
 const IMPORT_TTL = 5 * 60 * 1000;
 const IMPORT_MAX = 200;
 
@@ -346,13 +393,16 @@ app.get('/import-decklog/:code', async (req, res, next) => {
     const timeoutPromise = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error('Decklog fetch timeout')), 45000);
     });
-    const job = shareInFlight(importPending, code, () => importGate(async () => {
-      const data = await fetchDecklogData(code);
-      importCache.delete(code);
-      if (importCache.size >= IMPORT_MAX) importCache.delete(importCache.keys().next().value);
-      importCache.set(code, { data, ts: Date.now() });
-      return data;
-    }));
+    const job = runJob(req, res, {
+      name: 'import', gate: importGate, perIp: 2, pending: importPending, key: code,
+      fn: async () => {
+        const data = await fetchDecklogData(code);
+        importCache.delete(code);
+        if (importCache.size >= IMPORT_MAX) importCache.delete(importCache.keys().next().value);
+        importCache.set(code, { data, ts: Date.now() });
+        return data;
+      },
+    });
     const data = await Promise.race([job, timeoutPromise]).finally(() => clearTimeout(timer));
 
     console.log('[/import-decklog] ok', {
@@ -517,7 +567,7 @@ async function renderDeckImage({ oshi = [], deck = [], energy = [] }) {
       drawCardImage(ctx, imgResults[i], job.x, job.y, job.w, job.h, job.count);
     });
 
-    // 底部網址列（NotoSans-Bold 沒有中文字，只能用英數）
+    // 底部網址列（NotoSans 沒有中文字，只能用英數）
     ctx.fillStyle = 'rgba(26,22,37,0.88)';
     ctx.fillRect(0, canvasH - footerH, canvasW, footerH);
     ctx.textBaseline = 'middle';
@@ -536,7 +586,9 @@ async function renderDeckImage({ oshi = [], deck = [], energy = [] }) {
 app.post('/export-deck', async (req, res, next) => {
   try {
     const deck = readDeck(req.body);
-    const buf = await renderGate(() => renderDeckImage(deck));
+    const buf = await runJob(req, res, {
+      name: 'export', gate: renderGate, perIp: 2, fn: () => renderDeckImage(deck),
+    });
     res.setHeader('Content-Type', 'image/png');
     return res.end(buf);
   } catch (err) {
@@ -552,7 +604,7 @@ const ogCache = new Map();               // code -> { buf, ts }
 const OG_TTL = 60 * 60 * 1000;           // 1 小時
 const OG_MAX_BYTES = 100 * 1024 * 1024;  // 一張圖 4～12MB，用總大小算，不能用張數
 let ogBytes = 0;
-const ogPending = new Map();             // code -> Promise
+const ogPending = new Map();             // code -> 進行中的工作（見 runJob）
 
 async function loadPayload(code) {
   const { rows } = await pool.query(
@@ -577,18 +629,23 @@ app.get('/og/:code.png', async (req, res, next) => {
     const payload = await loadPayload(code);
     if (!payload) return res.status(404).json({ error: 'Code not found' });
 
-    const buf = await shareInFlight(ogPending, code, () => renderGate(async () => {
-      const buf = await renderDeckImage({
-        oshi: payload.oshi || [], deck: payload.main || payload.deck || [], energy: payload.energy || [],
-      });
-      const drop = (k) => { ogBytes -= ogCache.get(k)?.buf.length || 0; ogCache.delete(k); };
-      drop(code);
-      ogCache.set(code, { buf, ts: Date.now() });
-      ogBytes += buf.length;
-      // 超過上限就丟掉最舊的（Map 是插入順序）
-      while (ogBytes > OG_MAX_BYTES) drop(ogCache.keys().next().value);
-      return buf;
-    }));
+    // 請求多半來自 Discord／LINE 的爬蟲，許多玩家共用同一個 IP，所以放寬到 6；
+    // 完全不限的話，單一 IP 就能占滿產圖佇列（2＋10）
+    const buf = await runJob(req, res, {
+      name: 'og', gate: renderGate, perIp: 6, pending: ogPending, key: code,
+      fn: async () => {
+        const buf = await renderDeckImage({
+          oshi: payload.oshi || [], deck: payload.main || payload.deck || [], energy: payload.energy || [],
+        });
+        const drop = (k) => { ogBytes -= ogCache.get(k)?.buf.length || 0; ogCache.delete(k); };
+        drop(code);
+        ogCache.set(code, { buf, ts: Date.now() });
+        ogBytes += buf.length;
+        // 超過上限就丟掉最舊的（Map 是插入順序）
+        while (ogBytes > OG_MAX_BYTES) drop(ogCache.keys().next().value);
+        return buf;
+      },
+    });
 
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -643,7 +700,7 @@ app.get('/d/:code', async (req, res, next) => {
 app.use((err, req, res, next) => {
   const status = err?.status;
   if ((status >= 400 && status < 500) || status === 503) {
-    if (status === 503) res.setHeader('Retry-After', 10);
+    if (status === 503 || status === 429) res.setHeader('Retry-After', 10);
     return res.status(status).json({ error: err.message });
   }
   console.error('[ERR]', err?.stack || err?.message || err);

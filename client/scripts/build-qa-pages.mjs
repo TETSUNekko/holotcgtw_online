@@ -3,7 +3,7 @@
 //   dist/qa/rules/index.html    一般規則（不屬於特定卡片）
 //   dist/qa/<卡號>/index.html   各卡片的 Q&A
 // 並把這些網址加進 dist/sitemap.xml。
-// 資料來源與網站的「規則 Q&A」相同（tournament-data 分支的 qa.json）；讀不到就讓 build 失敗，避免部署後整批頁面消失。
+// 資料來源與網站的「規則 Q&A」相同（dist/data/qa.json）；讀不到就讓 build 失敗，避免部署後整批頁面消失。
 import { loadFrontend, readData, createSection, esc, OFFICIAL } from "./static-pages.mjs";
 
 const CATS = [

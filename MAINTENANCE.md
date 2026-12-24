@@ -17,7 +17,11 @@
    `index.json`（賽事＋名次＋推し卡號）、`decks-YYYY-MM.json`（該月牌組）、`cache-*.json`（續抓用快取）。
 4. GitHub Actions [tournament-data.yml](.github/workflows/tournament-data.yml) 每天台灣 03:00 增量更新，
    force-push 到 **`tournament-data` 分支**（只留一個 commit，不會撐大 repo 歷史）。
-   前端從 `raw.githubusercontent.com/TETSUNekko/holotcgtw_online/tournament-data/` 讀（約 5 分鐘快取）。
+5. 網站讀的是**自己網域的 `data/`**（2026-12-24 起，不再讀 raw.githubusercontent）：建置前 [fetch-data.mjs](client/scripts/fetch-data.mjs)
+   把 `index.json`、`decks-*.json`、`qa.json` 放進 `client/public/data/`（gitignore），Vite 再複製到 `dist/data/`。`cache-*.json` 不會帶出去。
+   - 來源：有設 `TOURNAMENT_DATA_DIR` 就讀該資料夾（自動部署用），否則用本機 git 從 `origin` 抓分支（repo 公開或私有都可以，私有時 git 要已登入）。拿不到就建置失敗。
+   - `npm run dev` 也會先抓一次，失敗只警告、沿用上次的資料。
+   - ⚠️ **資料要重新部署才會更新**。每天由「自動部署網站」處理；它停掉的話，網站的大賽資料也會停在最後一次部署。瀏覽器快取約 10 分鐘。
 
 **⚠️ ブシナビ API 非公開，務必低頻率**：腳本單執行緒、每次請求間隔 ≥ 2 秒（程式內下限 1.5 秒），收到 403 會自動停止。
 不要調低間隔或平行化。若哪天 API 改版／被擋，大賽頁會顯示「讀取失敗」，但組牌功能完全不受影響。
@@ -31,7 +35,7 @@ A＝エリア予選、ぐるっとツアー、トリオチャレンジ、ブル�
 ```bash
 node fetch-tournaments.cjs                    # 增量（有資料時只回頭檢查近 30 天）
 node fetch-tournaments.cjs --since=2026-06-14 # 指定起始日
-# 本機預覽：用本機資料夾取代 GitHub 上的資料
+# 本機預覽：用本機資料夾取代網站的 data/
 npx http-server tournament-data -p 5180 --cors   # 另開一個終端機
 cd client && VITE_TOURNAMENT_BASE=http://localhost:5180/ npx vite
 ```
@@ -178,7 +182,7 @@ Google 搜尋的頭像與網站名稱只看網域首頁，不支援子目錄。�
 ## 🔍 搜尋與分享曝光（2026-12-24）
 
 - **規則 Q&A 靜態頁**：`npm run build` 最後會跑 `client/scripts/build-qa-pages.mjs`，產生 `dist/qa/`（目錄、一般規則、每張有 Q&A 的卡各一頁），並把網址加進 `dist/sitemap.xml`。
-  內容來自 `tournament-data` 分支的 `qa.json`，**部署時才會更新**；Q&A 每週自動更新後，要重新部署靜態頁才會跟上。讀不到 `qa.json` 時 build 會失敗，`deploy.sh` 也會停止，這是刻意的（避免整批頁面消失）。
+  內容來自 `dist/data/qa.json`（見「大賽牌組」的資料流程），**部署時才會更新**；Q&A 每週自動更新後，要重新部署靜態頁才會跟上。讀不到 `qa.json` 時 build 會失敗，`deploy.sh` 也會停止，這是刻意的（避免整批頁面消失）。
 - **分享預覽圖**：`client/public/og-image.png`，原稿是 `client/scripts/og-image.html`（檔案開頭有截圖指令）。
 - **匯出牌組圖的網址列**：在 `server.js` 的 `renderDeckImage`，網址取自 `SITE_URL`。字體沒有中文字，只能放英數。
 
@@ -189,20 +193,57 @@ Google 搜尋的頭像與網站名稱只看網域首頁，不支援子目錄。�
 - 名次用全部主推的排名（同環境分析的單一主推頁）。環境分析總覽的編號會跳過樣本不足的主推，所以後段名次可能差幾名。
 - 門檻：30 天內入賞 10 次以上（`PAGE_MIN`）。**曾經達標的主推會一直保留頁面**，避免被收錄的網址變 404：
   每次建置都回頭檢查歷史賽事，任何一段 30 天達標過就產頁，不需另存名單。前提是 `index.json` 保留全部歷史賽事，**不要刪舊資料，也不要調高門檻**。
-- 頁面刻意不顯示玩家姓名。牌組資料對不上時（剛更新、快取還沒同步）build 會失敗，過 5 分鐘再試。
+- 頁面刻意不顯示玩家姓名。牌組資料對不上時 build 會失敗，要檢查 `tournament-data` 分支的檔案。
 
-**自動部署**（2026-12-24 寫好，設定金鑰後才會生效）：[deploy-site.yml](.github/workflows/deploy-site.yml) 在「大賽資料更新」成功後建置，強制推送到 `holotcgtw` 的 `gh-pages`，也可以手動執行。
+**自動部署**（2026-12-24 啟用）：[deploy-site.yml](.github/workflows/deploy-site.yml) 在「大賽資料更新」成功後建置，強制推送到 `holotcgtw` 的 `gh-pages`，也可以手動執行。
 - 金鑰：`holotcgtw` 設定可寫入的 Deploy key（公鑰），本 repo 設定 Actions secret `PAGES_DEPLOY_KEY`（私鑰）。沒有 secret 時會略過，不算失敗。要停用就刪掉 secret 或停用 workflow。
 - ⚠️ 啟用後會部署 main 的最新內容，**推上 main 的前端修改最晚隔天就會上線**，還沒要上線的東西不要推 main。
-- 推送前跑 `client/scripts/check-dist.mjs`，跟線上比較：卡圖少於 99%、Q&A 或主推頁少於 95% 就中止。真的要減少時用 `deploy.sh` 手動部署。
-- 大賽資料直接讀分支內容（`TOURNAMENT_DATA_DIR`），不走 raw.githubusercontent 的 5 分鐘快取。
+- 推送前跑 `client/scripts/check-dist.mjs`，跟線上比較：卡圖少於 99%，Q&A 頁、主推頁、`data/` 的賽事／牌組／Q&A 筆數少於 95%，或 `data/` 混入其他檔案（例如 `cache-*.json`）就中止。真的要減少時用 `deploy.sh` 手動部署。
+- 大賽資料直接讀分支內容（`TOURNAMENT_DATA_DIR`）。
 - `build-image-index.cjs` 固定用不分大小寫的排序。Linux 原本的順序不同，會讓卡片的預設圖換成別的版本。
+
+**版權聲明頁**（2026-12-24）：`/holotcgtw/copyright/`，由 `client/scripts/build-copyright-page.mjs` 從 [COPYRIGHT.md](COPYRIGHT.md) 產生，**要改內容只改 COPYRIGHT.md**。
+轉換器只支援標題（一、二級）、段落、單層清單、粗體、連結，中英文之間要保留 `---`。dev 模式沒有這一頁。
+
+## 🔒 改成私有 repo（2026-12-24 準備好，尚未執行）
+
+網站、建置和部署都已不依賴本 repo 公開，公開或私有都能運作。`holotcgtw` 是 GitHub Pages 的來源，**必須維持公開**（免費方案的私有 repo 不能用 Pages）。
+
+**改之前**
+1. 含 `data/` 的新版已經上線：`https://tetsunekko.github.io/holotcgtw/data/index.json` 打得開。
+2. 「自動部署網站」至少成功跑過一次每日排程。之後大賽資料只靠它更新，所以 `PAGES_DEPLOY_KEY` 必須有效。
+3. 新版上線後等一天再改：還開著舊分頁的人讀的是 raw.githubusercontent，改私有後要重新整理才看得到大賽資料。
+
+**操作**：GitHub → `holotcgtw_online` → Settings → General → 最下面 Danger Zone → Change repository visibility → Private。
+
+**改之後檢查**
+1. 手動執行 Actions「大賽資料更新」，確認它和接著的「自動部署網站」都成功（尤其「取出大賽資料」和「安全檢查」兩步）。
+2. 無痕視窗開大賽牌組、環境分析、規則 Q&A、版權聲明，都正常。
+3. Railway：後台 → deck-api-server → Settings → Source 沒有錯誤，並執行 `railway redeploy --from-source -y`，成功且 `/healthz` 的 `uptime` 歸零才算通過。
+   讀不到 repo 時，到 GitHub → Settings → Applications → Railway → Configure 授權這個 repo。**這步沒確認的話，之後 push 後端可能默默不部署。**
+4. 本機先執行 `git config --global --add safe.directory E:/holotcgtw_online`（隨身碟上的專案，不加會被 git 拒絕），再執行 `git fetch origin tournament-data`，會要求登入就登入一次（`deploy.sh` 需要）。
+5. 更新 `CLAUDE.md`「repo 是公開的」那一條。密鑰仍然不能進 git。
+
+**回復**：同一個位置改回 Public 即可，程式不用改。星號與 watch 會消失，不會復原。
+
+**注意**
+- 改私有**不會收回已經公開的內容**：現有的公開 fork（`mk7gwc/deck-api-server`）會繼續公開，別人下載過的也收不回。曾經進過 git 歷史的密碼一律視為已外洩，要更換而不是靠私有隱藏。
+- Actions 額度：私有 repo 免費 2,000 分鐘／月（以分鐘無條件進位計）。2026-12 實際：每日資料 1～6 分、週日含 Q&A 約 29 分、部署約 2 分，**估計每月 250～300 分鐘**。
+  重新回填全部資料一次約 4 小時（要分多次，單次上限 120 分鐘），不要連續跑。額度用完 workflow 會停到下個月，網站照常但資料不更新。
+- 還會用到 GitHub 的地方：`check-dist.mjs` 讀公開的 `holotcgtw` 檔案清單（token 被拒會改用匿名讀取）；`deploy.sh` 推到 `holotcgtw`，用本機 git 憑證。
 
 ## 🛡️ 後端防護（2026-12-24）
 
 - **每 IP 限制**（`server.js` 1.5 節，每 10 分鐘）：save 200、export 100、import 60、og 300、d／load 各 600，超過回 429。
   IP 只取 `X-Real-IP`，**不要改用 `X-Forwarded-For`，也不要開 `trust proxy`**。log 出現 `[LIMIT] X-Real-IP missing` 代表限制沒有作用。
 - **並行上限**（5.5 節）：產圖 2＋排隊 10、匯入 2＋排隊 6，滿了回 503（log `[BUSY]`）。
+- **每 IP 同時進行數**（`runJob`）：匯出圖 2、匯入 2，含排隊，超過回 429；讀快取不算。`/og` 放寬到 6，因為請求多來自 Discord／LINE 爬蟲，很多人共用 IP，但完全不限會讓單一 IP 占滿產圖佇列。
+  - 排隊中斷線就離開佇列；同代碼共用的工作，要所有等待者都離開才取消。
+  - 已經開始的工作會做完，斷線的人在做完前仍占自己的 IP 名額，避免用「開始後斷線」繞過上限。
+- 前端遇到 429／503 顯示「目前使用人數較多，請稍後再試」（`api.js` 的 `BUSY_MESSAGE`、`httpFailure`）。新增 API 呼叫時失敗要丟 `httpFailure`。
+- 強制關閉瀏覽器時，Linux 用 `process.kill(-pid)` 清掉整個程序群組（puppeteer 在非 Windows 預設 `detached`；升級 puppeteer 時要確認仍是如此）。
+- 匯出圖字體用 `fonts/NotoSans.ttf`（2026-12-24 換上）。`fonts/NotoSans-Bold.ttf` 內容其實是 GitHub 的 404 網頁，不要用；`registerFromPath` 失敗只回傳空值不會拋錯，所以程式有檢查。
+- **部署後舊分頁變空白**：舊分頁延遲載入的程式檔已被新版取代。`main.jsx` 監聽 `vite:preloadError`，自動重新整理一次（2026-12-24 之前開著的舊分頁沒有這段，要手動重新整理）。
   名額等工作真正結束才釋放，所以裡面的每一步都要有逾時（卡圖用 `fetchImage`，不要直接 `loadImage(網址)`）。
 - **卡片 key 格式**：`KEY_RE` 只接受 `h` 開頭卡號＋`_版本`＋`@資料夾`（英數與底線，資料夾最長 24 字）。
   新資料夾名稱若有連字號、空白或中文，存代碼和匯出圖會回 400，要同步改 `KEY_RE`。
@@ -239,6 +280,8 @@ Google 搜尋的頭像與網站名稱只看網域首頁，不支援子目錄。�
 | `holotcgtw` | main 分支停在 2025-06-03（缺一堆新彈資料），但 `gh-pages` 分支目前仍是 `tetsunekko.github.io/holotcgtw` 實際服務來源 |
 | `HoloTCG_UI` | Unity 專案，2 個 commit，只有 4 張卡圖當範例素材，完全被目前的 web 版取代 |
 | `deckcode-server` | 陽春原型後端（純 JSON 檔存讀），功能已完全被本專案的 `deck-api-server/server.js` 取代 |
+
+> ⛔ **2026-12-24 更新：不要刪除 `holotcgtw` repo**，它的 `gh-pages` 就是正式網站，刪了網站會下線。下面第 1、2 點只適用 `HoloTCG_UI` 和 `deckcode-server`；`holotcgtw` 只能清理舊的 `main`／`dev-backup` 分支。
 
 **執行時機**：等新網站（`holotcgtw_online` 這個 repo）部署好、確認程式碼跑起來都正常之後，再做以下清理，**不要現在做**：
 

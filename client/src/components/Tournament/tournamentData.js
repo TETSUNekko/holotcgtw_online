@@ -1,10 +1,10 @@
-// 大賽資料：由 fetch-tournaments.cjs 產生，GitHub Actions 每天推到 tournament-data 分支
+// 大賽資料：由 fetch-tournaments.cjs 產生，GitHub Actions 每天推到 tournament-data 分支。
+// 建置時 scripts/fetch-data.mjs 會把它複製進網站的 data/，所以要重新部署才會更新
 import { byKey } from "../../utils/imageIndex";
 import { cardSets } from "../cardsConfig";
 
 export const TOURNAMENT_BASE =
-  import.meta.env.VITE_TOURNAMENT_BASE ||
-  "https://raw.githubusercontent.com/TETSUNekko/holotcgtw_online/tournament-data/";
+  import.meta.env.VITE_TOURNAMENT_BASE || `${import.meta.env.BASE_URL}data/`;
 
 const cache = {};
 function getJson(file) {
@@ -51,7 +51,7 @@ export function cardLabel(id) {
   if (!c) return id;
   const kw = c.searchKeywords || [];
   // 名稱欄偶爾是效果文字（例 hBP01-030 IRyS、hBP01-116 うぱお 的「藝能傷害+」），這種改用日文原名
-  const ok = n => n && n.length <= 14 && !/[，。:：]/.test(n) && !/傷害[+\-]|加入手牌/.test(n);
+  const ok = n => n && n.length <= 14 && !/[，。:：]/.test(n) && !/傷害[+-]|加入手牌/.test(n);
   if (c.type === "Support") return isZh(kw[3]) && ok(kw[3]) ? kw[3] : c.name;
   const nm = ok(kw[1]) ? kw[1] : c.name;
   if (c.type === "Member") return `${nm}${c.grade ? ` ${c.grade}` : ""}`;

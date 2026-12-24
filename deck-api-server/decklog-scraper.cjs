@@ -163,8 +163,15 @@ async function extractLooseByHTML(page) {
 // 單一頁面最多花 40 秒，超過就強制關閉瀏覽器，避免卡住的頁面一直占記憶體
 const ATTEMPT_TIMEOUT = 40000;
 
+// puppeteer 在 Linux 以 detached 啟動，Chrome 自成一個程序群組，用負的 pid 連子程序一起清掉。
+// Windows 沒有程序群組，只結束主程序（子程序會跟著結束）
 function killBrowser(browser) {
-  try { browser.process()?.kill("SIGKILL"); } catch {}
+  const proc = browser.process();
+  if (!proc?.pid) return;
+  if (process.platform !== "win32") {
+    try { process.kill(-proc.pid, "SIGKILL"); return; } catch {}
+  }
+  try { proc.kill("SIGKILL"); } catch {}
 }
 
 // 正常關閉；5 秒內關不掉就強制結束

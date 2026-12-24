@@ -16,7 +16,7 @@ const ITEMS = [
 export const LINKS = {
   feedback: "https://mail.google.com/mail/?view=cm&fs=1&to=holotcgtw.feedback@gmail.com&su=HoloTCG意見回饋&body=請在此填寫你的意見～",
   translator: "https://www.facebook.com/HoONeko",
-  copyright: "https://github.com/TETSUNekko/holotcgtw_online/blob/main/COPYRIGHT.md",
+  copyright: `${import.meta.env.BASE_URL}copyright/`, // 由 COPYRIGHT.md 產生
 };
 
 const SOURCES = [

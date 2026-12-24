@@ -36,7 +36,7 @@ jobs:
           ref: main
           persist-credentials: false
 
-      # 直接取分支內容，不經過 raw.githubusercontent（有 5 分鐘快取，剛更新完會讀到舊資料）
+      # 網站的 data/ 與靜態頁都從這份資料產生（client/scripts/fetch-data.mjs）
       - name: 取出大賽資料
         uses: actions/checkout@v4
         if: steps.key.outputs.ready == 'true'

@@ -1,4 +1,4 @@
-// 靜態頁產生器（build-qa-pages.mjs、build-oshi-pages.mjs）共用的模板與工具
+// 靜態頁產生器（build-qa-pages.mjs、build-oshi-pages.mjs、build-copyright-page.mjs）共用的模板與工具
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,11 +20,10 @@ export async function loadFrontend(...files) {
   return [vite.config.base, ...mods];
 }
 
-// 讀 tournament-data 分支的檔案；讀不到就丟錯讓 build 失敗，避免部署後整批頁面消失。
-// 設定 TOURNAMENT_DATA_DIR 時改讀本機資料夾（自動部署用，避開 raw.githubusercontent 的 5 分鐘快取）
+// 讀大賽與 Q&A 資料，跟網站用同一份（dist/data，由 fetch-data.mjs 準備）；讀不到就丟錯讓 build 失敗，避免部署後整批頁面消失。
+// 設定 VITE_TOURNAMENT_BASE 時，網站與靜態頁都改讀那個網址
 export async function readData(baseUrl, file) {
-  const dir = process.env.TOURNAMENT_DATA_DIR;
-  if (dir) return JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
+  if (!/^https?:/.test(baseUrl)) return JSON.parse(fs.readFileSync(path.join(DIST, "data", file), "utf8"));
   const res = await fetch(baseUrl + file, { signal: AbortSignal.timeout(30000) });
   if (!res.ok) throw new Error(`${file} 讀取失敗：HTTP ${res.status}`);
   return res.json();

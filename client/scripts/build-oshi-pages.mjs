@@ -27,9 +27,9 @@ const decks = Object.assign({}, ...await Promise.all(months.map(m => readData(T.
 const entries = M.toEntries(index.events.filter(ev => !M.isLimited(ev)));
 const meta = M.buildMeta({ entries, decks, now });
 if (!meta.archetypes.some(a => a.n >= PAGE_MIN)) throw new Error(`最近 ${days} 天沒有主推達到產頁門檻，賽事資料可能不完整`);
-// 有主推卡號（m.o）的牌組一定在 decks 檔裡；對不上表示兩個檔案的版本不一致（剛更新、快取還沒同步）
+// 有主推卡號（m.o）的牌組一定在 decks 檔裡；對不上表示兩個檔案的版本不一致
 const lost = meta.archetypes.flatMap(a => a.entries).filter(e => !decks[e.m.d]).length;
-if (lost) throw new Error(`有 ${lost} 筆入賞找不到牌組內容，資料可能正在更新，請過 5 分鐘再試`);
+if (lost) throw new Error(`有 ${lost} 筆入賞找不到牌組內容，請重新建置；還是不行就檢查 tournament-data 分支`);
 
 // 已經有過頁面的主推要一直保留，否則掉出門檻時被收錄的網址會變 404。
 // 賽事資料只增不減，所以不用另外存名單：回頭看「以每個比賽時間為結尾的同長度期間」，任何一段達標過就產頁。

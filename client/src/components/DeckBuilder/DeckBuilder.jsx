@@ -9,7 +9,7 @@ import ZoomModal from "./ZoomModal";
 import FloatingDeckButton from "./FloatingDeckButton";
 import WelcomeModal from "./WelcomeModal";
 import { sortDeckByType } from "../../utils/sort";
-import { API_BASE, saveDeck, importDecklog, loadDeck } from "../../utils/api";
+import { API_BASE, BUSY_MESSAGE, httpFailure, saveDeck, importDecklog, loadDeck } from "../../utils/api";
 import { toKeys, loadCurrent, saveCurrent } from "../../utils/deckStorage";
 import DrawHandModal from "./DrawHandModal";
 import OddsModal from "./OddsModal";
@@ -18,16 +18,6 @@ import SideNav, { SIDENAV_WIDTH } from "../SideNav";
 const TournamentView = lazy(() => import("../Tournament/TournamentView"));
 const MetaView = lazy(() => import("../Tournament/MetaView"));
 const RulesView = lazy(() => import("../Tournament/RulesView"));
-
-const folderRank = (f = "") => {
-  if (/^hYS\d+$/i.test(f)) return 100;
-  if (/^hBP\d+$/i.test(f)) return 200;
-  if (/^hSD\d+$/i.test(f)) return 300;
-  if (f === "hPR") return 400;
-  if (f === "PC_Set") return 500;
-  if (f === "energy") return 600;
-  return 999;
-};
 
 // 篩選條件 ↔ 網址參數：可分享、重整不掉、搜尋引擎可收錄
 // ponytail: 用 replaceState 不用 pushState —— 每次打字都推一筆歷史會讓上一頁按不完
@@ -286,8 +276,8 @@ function DeckBuilder() {
       setShareCode(code);
       // 回傳連結而不是純代碼：貼到 Discord / X 會顯示牌組預覽圖
       return `${API_BASE}/d/${code}`;
-    } catch {
-      alert("❌ 匯出失敗");
+    } catch (err) {
+      alert(`❌ ${err.busy ? BUSY_MESSAGE : "匯出失敗"}`);
       return null;
     }
   }, [oshiCards, deckCards, energyCards, groupByCard]);
@@ -306,7 +296,7 @@ function DeckBuilder() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error("後端匯出失敗");
+      if (!res.ok) throw httpFailure("export-deck", res);
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const previewWindow = window.open("", "_blank");
@@ -321,7 +311,7 @@ function DeckBuilder() {
       previewWindow.document.close();
     } catch (err) {
       console.error(err);
-      alert("❌ 匯出失敗，請檢查 console");
+      alert(`❌ ${err.busy ? BUSY_MESSAGE : "匯出失敗，請檢查 console"}`);
     } finally {
       setExporting(false);
     }
@@ -369,7 +359,7 @@ function DeckBuilder() {
           setDeckCards(sortDeckByType(attachCardData(data.main || data.deck || [])));
           setEnergyCards(attachCardData(data.energy || []));
         })
-        .catch(() => alert("❌ 這個分享連結的牌組讀不到，可能已過期（代碼保存 90 天）"))
+        .catch(err => alert(`❌ ${err.busy ? BUSY_MESSAGE : "這個分享連結的牌組讀不到，可能已過期（代碼保存 90 天）"}`))
         .finally(() => { restored.current = true; });
       return;
     }
@@ -414,7 +404,7 @@ function DeckBuilder() {
       setEnergyCards(attachCardData(data.energy || []));
       alert("✅ 匯入成功");
     } catch (error) {
-      alert(`❌ 無法讀取該代碼：${error.message || "不明錯誤"}`);
+      alert(`❌ ${error.busy ? BUSY_MESSAGE : `無法讀取該代碼：${error.message || "不明錯誤"}`}`);
     } finally {
       setLoading(false);
     }

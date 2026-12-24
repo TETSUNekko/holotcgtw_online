@@ -68,7 +68,7 @@ function MyDecksModal({ current, onLoad, onClose }) {
           }}>存檔</button>
         </div>
         <div style={{ fontSize: "10px", color: "#4a3f5c", marginBottom: "12px" }}>
-          存在你自己的瀏覽器裡，清除瀏覽資料就會不見。要長期保存或換裝置請用「分享代碼」。
+          存在你自己的瀏覽器裡，清除瀏覽資料就會不見。換裝置可以用「分享代碼」，但代碼只保留 90 天，請不要當作長期備份。
         </div>
 
         {/* 清單 */}

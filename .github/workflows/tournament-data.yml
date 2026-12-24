@@ -1,4 +1,4 @@
-# 每天從ブシナビ / Deck Log 抓新的大賽結果，推到 tournament-data 分支（前端從 raw.githubusercontent 讀）
+# 每天從ブシナビ / Deck Log 抓新的大賽結果，推到 tournament-data 分支，再由「自動部署網站」放進網站的 data/
 # 官方 Q&A（qa.json）每週更新一次（UTC 週日＝台灣週一 03:00），手動執行時可勾選「qa」強制更新
 name: 大賽資料更新
 

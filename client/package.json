@@ -6,10 +6,10 @@
   "homepage": "https://tetsunekko.github.io/holotcgtw",
   "scripts": {
     "build:index": "node scripts/build-image-index.cjs",
-    "predev": "npm run build:index",
-    "prebuild": "npm run build:index",
+    "predev": "npm run build:index && node scripts/fetch-data.mjs --dev",
+    "prebuild": "npm run build:index && node scripts/fetch-data.mjs",
     "dev": "vite",
-    "build": "vite build && node scripts/build-qa-pages.mjs && node scripts/build-oshi-pages.mjs",
+    "build": "vite build && node scripts/build-qa-pages.mjs && node scripts/build-oshi-pages.mjs && node scripts/build-copyright-page.mjs",
     "preview": "vite preview",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist",

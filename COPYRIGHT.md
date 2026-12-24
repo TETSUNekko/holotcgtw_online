@@ -9,7 +9,7 @@ HoloTCG 繁中卡表生成器（下稱「本站」）是玩家自製的**非官�
 - 本站自行撰寫的程式碼與介面設計
 - 本站自行製作的中文翻譯。翻譯衍生自官方文字，本站只就自己的翻譯表達、在法律允許的範圍內保留權利，不影響原文權利人的任何權利
 
-未經同意，請勿轉載、重製、散布或作商業使用。程式碼公開在 GitHub 上供檢視，不代表以開放原始碼授權釋出；GitHub 服務條款賦予使用者的權利，以及法律允許的合理使用，不受本聲明限制。
+未經同意，請勿轉載、重製、散布或作商業使用。程式碼即使能在 GitHub 等平台上檢視，也不代表以開放原始碼授權釋出；平台服務條款賦予使用者的權利，以及法律允許的合理使用，不受本聲明限制。
 
 ## 不屬於本站的部分
 
@@ -29,7 +29,7 @@ HoloTCG 繁中卡表生成器（下稱「本站」）是玩家自製的**非官�
 
 ## 聯絡
 
-想引用或轉載本站製作的內容，或您是權利人並希望本站調整、移除內容，請到 [GitHub Issues](https://github.com/TETSUNekko/holotcgtw_online/issues) 提出。
+想引用或轉載本站製作的內容，或您是權利人並希望本站調整、移除內容，請來信 [holotcgtw.feedback@gmail.com](mailto:holotcgtw.feedback@gmail.com)。
 
 ---
 
@@ -37,8 +37,8 @@ HoloTCG 繁中卡表生成器（下稱「本站」）是玩家自製的**非官�
 
 This is an **unofficial**, non-profit fan-made tool. It is not affiliated with, authorized by, or endorsed by COVER Corp. or Bushiroad Inc.
 
-- Source code written for this site, and Chinese translations made by this site, are reserved to the extent permitted by law. Please do not redistribute, reproduce, or use them commercially without permission. Public availability on GitHub does not make them open source; rights granted by the GitHub Terms of Service and by applicable law are unaffected.
+- Source code written for this site, and Chinese translations made by this site, are reserved to the extent permitted by law. Please do not redistribute, reproduce, or use them commercially without permission. Being viewable on GitHub or another platform does not make them open source; rights granted by the platform's terms of service and by applicable law are unaffected.
 - Official card images, card text, the original Japanese Q&A, characters, and trademarks belong to COVER Corp. and their respective owners. This site claims no rights in them.
 - Translated card images are provided by their respective creator. Third-party packages and fonts are subject to their own licenses.
 
-Contact: [GitHub Issues](https://github.com/TETSUNekko/holotcgtw_online/issues)
+Contact: [holotcgtw.feedback@gmail.com](mailto:holotcgtw.feedback@gmail.com)
