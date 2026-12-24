@@ -279,10 +279,11 @@ async function renderDeckImage({ oshi = [], deck = [], energy = [] }) {
     const oshiBottom = oshiTop + (oshiCount > 0 ? oshiCount * cardH + (oshiCount - 1) * gap : 0);
     const energyBaseY = oshiBottom + 80 * SCALE;
 
+    const footerH = 48 * SCALE; // 底部網址列
     const canvasH = Math.max(
       energyBaseY + energyRows * (cardH * 0.75 + gap) + 100 * SCALE,
       200 * SCALE + mainRows * (cardH + gap)
-    );
+    ) + footerH;
 
     const canvas = createCanvas(canvasW, canvasH);
     const ctx = canvas.getContext('2d');
@@ -405,6 +406,18 @@ async function renderDeckImage({ oshi = [], deck = [], energy = [] }) {
     drawJobs.forEach((job, i) => {
       drawCardImage(ctx, imgResults[i], job.x, job.y, job.w, job.h, job.count);
     });
+
+    // 底部網址列（NotoSans-Bold 沒有中文字，只能用英數）
+    ctx.fillStyle = 'rgba(26,22,37,0.88)';
+    ctx.fillRect(0, canvasH - footerH, canvasW, footerH);
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold ${20 * SCALE}px NotoSans`;
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'left';
+    ctx.fillText('HoloTCG Deck Builder', 40 * SCALE, canvasH - footerH / 2);
+    ctx.fillStyle = '#c4b2ff';
+    ctx.textAlign = 'right';
+    ctx.fillText(SITE_URL.replace(/^https?:\/\/|\/$/g, ''), canvasW - 40 * SCALE, canvasH - footerH / 2);
 
     return await canvas.encode('png');
   }

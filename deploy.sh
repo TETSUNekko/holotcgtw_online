@@ -3,7 +3,7 @@
 # === HoloTCG GitHub Pages 一鍵部署腳本 ===
 
 echo "🛠️ [1/5] 建立 dist"
-npm run --prefix client build
+npm run --prefix client build || { echo "❌ 建置失敗，停止部署"; exit 1; }
 
 echo "📂 [2/5] 進入 dist 資料夾"
 cd client/dist

@@ -165,7 +165,7 @@ Deck Log 代碼有 5 碼也有 6 碼，本站分享代碼也是 6 碼，沒辦�
 
 ## ✨ S 閃卡特效（2026-12-22）
 
-S 稀有度是閃卡，但官方卡圖看不出來，所以用 [FoilOverlay.jsx](client/src/components/FoilOverlay.jsx) 在圖上疊 CSS 光澤＋「S」標記，不改圖檔。
+S 稀有度是閃卡，但官方卡圖看不出來，所以用 [FoilOverlay.jsx](client/src/components/FoilOverlay.jsx) 在圖上疊 CSS 光澤，不改圖檔。
 - 依版本名稱判斷（`_S`、`_S_02`、`_02_S`；不含 `_SR`／`_SY`／`_SEC`），新增的 S 卡會自動套用。
 - 樣式在 `index.css` 的 `.foil*`。上方屬性圖示與 HP 用 mask 避開，調濃時要確認屬性顏色沒有被染色。
 - 套用位置：CardImage（列表、牌組、起手測試）、ZoomModal（持續掃光）、大賽牌組內容。匯出圖片沒有特效。
@@ -174,6 +174,13 @@ S 稀有度是閃卡，但官方卡圖看不出來，所以用 [FoilOverlay.jsx]
 
 Google 搜尋的頭像與網站名稱只看網域首頁，不支援子目錄。所以另外建了 `TETSUNekko.github.io` repo，
 提供 `https://tetsunekko.github.io/` 首頁（頭像、WebSite 結構化資料、sitemap）。換頭像時，兩邊的 `favicon.png` 都要換。
+
+## 🔍 搜尋與分享曝光（2026-12-24）
+
+- **規則 Q&A 靜態頁**：`npm run build` 最後會跑 `client/scripts/build-qa-pages.mjs`，產生 `dist/qa/`（目錄、一般規則、每張有 Q&A 的卡各一頁），並把網址加進 `dist/sitemap.xml`。
+  內容來自 `tournament-data` 分支的 `qa.json`，**部署時才會更新**；Q&A 每週自動更新後，要重新部署靜態頁才會跟上。讀不到 `qa.json` 時 build 會失敗，`deploy.sh` 也會停止，這是刻意的（避免整批頁面消失）。
+- **分享預覽圖**：`client/public/og-image.png`，原稿是 `client/scripts/og-image.html`（檔案開頭有截圖指令）。
+- **匯出牌組圖的網址列**：在 `server.js` 的 `renderDeckImage`，網址取自 `SITE_URL`。字體沒有中文字，只能放英數。
 
 ## 🚂 Railway 後端部署（2026-11-18 事故紀錄）
 

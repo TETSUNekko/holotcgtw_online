@@ -196,6 +196,7 @@ export default function RulesView({ query = "", onQuery, onHome, left = 0 }) {
         <div style={{ fontSize: 12.5, color: "#e8d9a8", border: "1px solid #a8862a66", background: "#2e261433", borderRadius: 10, padding: "8px 14px", marginBottom: 14, lineHeight: 1.7 }}>
           ⚠️ 中文為本站翻譯（卡名、用語依本站譯名），僅供參考；所有裁定以<a href={`${OFFICIAL}/rules/question/`} target="_blank" rel="noopener noreferrer" style={{ color: C.accent }}>官方網站</a>的日文原文為準，有疑問時請按「看日文原文」對照。
           搜尋可以用中文或日文，也可以用中文卡名、卡號、Q 編號。
+          想分享某張卡的 Q&A，可以用<a href={`${import.meta.env.BASE_URL}qa/`} target="_blank" rel="noopener noreferrer" style={{ color: C.accent }}>依卡片整理的頁面</a>。
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
