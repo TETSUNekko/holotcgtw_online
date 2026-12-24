@@ -160,11 +160,27 @@ async function extractLooseByHTML(page) {
   };
 }
 
-async function fetchDecklogData(deckCode) {
-  let browser;
+// 單一頁面最多花 40 秒，超過就強制關閉瀏覽器，避免卡住的頁面一直占記憶體
+const ATTEMPT_TIMEOUT = 40000;
 
+function killBrowser(browser) {
+  try { browser.process()?.kill("SIGKILL"); } catch {}
+}
+
+// 正常關閉；5 秒內關不掉就強制結束
+async function closeBrowser(browser) {
+  let timer;
+  await Promise.race([
+    browser.close().catch(() => killBrowser(browser)),
+    new Promise((r) => { timer = setTimeout(() => { killBrowser(browser); r(); }, 5000); }),
+  ]);
+  clearTimeout(timer);
+}
+
+async function fetchDecklogData(deckCode) {
   for (const buildUrl of DECKLOG_URLS) {
     const url = buildUrl(deckCode);
+    let browser, watchdog;
     try {
       browser = await puppeteer.launch({
         headless: true, // ‘new’ 在某些版本會出錯，true 較通用
@@ -177,6 +193,8 @@ async function fetchDecklogData(deckCode) {
           "--single-process", // 在 Docker/Railway 等低資源環境建議加上
         ],
       });
+
+      watchdog = setTimeout(() => killBrowser(browser), ATTEMPT_TIMEOUT);
 
       const page = await browser.newPage();
       await applyStealth(page);
@@ -198,7 +216,6 @@ async function fetchDecklogData(deckCode) {
           viaHeading: true,
           counts: { oshi: sel.oshi.length, deck: sel.deck.length, energy: sel.energy.length }
         });
-        await browser.close();
         return {
           oshi: sel.oshi,
           deck: sel.deck,
@@ -210,8 +227,6 @@ async function fetchDecklogData(deckCode) {
       // 退而求其次：loose（無法分區；全部塞 deck）
       const loose = await extractLooseByHTML(page);
       console.log("🔎 抓取結果(loose)：", { viaHeading: false, total: loose.total });
-
-      await browser.close();
 
       if (loose.total > 0) {
         return {
@@ -227,8 +242,9 @@ async function fetchDecklogData(deckCode) {
 
     } catch (error) {
       console.warn(`❌ 嘗試 ${url} 失敗：`, error.message);
-      if (browser) { try { await browser.close(); } catch {} }
-      browser = null;
+    } finally {
+      clearTimeout(watchdog);
+      if (browser) await closeBrowser(browser);
     }
   }
 

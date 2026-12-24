@@ -33,14 +33,3 @@ export async function saveDeck(payload) {
   if (!res.ok) throw new Error(`save failed: HTTP ${res.status}`);
   return res.json(); // => { code: "ABC123" }
 }
-
-export async function saveDeckAs(code, payload) {
-  const res = await fetch(`${API_BASE}/save/${String(code).toUpperCase()}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(`save as failed: HTTP ${res.status}`);
-  return res.json(); // => { success: true }
-}
-

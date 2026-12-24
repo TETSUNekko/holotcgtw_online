@@ -16,6 +16,7 @@ const ITEMS = [
 export const LINKS = {
   feedback: "https://mail.google.com/mail/?view=cm&fs=1&to=holotcgtw.feedback@gmail.com&su=HoloTCG意見回饋&body=請在此填寫你的意見～",
   translator: "https://www.facebook.com/HoONeko",
+  copyright: "https://github.com/TETSUNekko/holotcgtw_online/blob/main/COPYRIGHT.md",
 };
 
 const SOURCES = [
@@ -70,7 +71,8 @@ function AboutPanel({ onClose }) {
 
       <div style={{ color: "#8b7aa0", fontSize: 11.5, marginBottom: 12 }}>
         非營利玩家自製工具，僅供自用與測試，禁止商業用途；生成的卡表不可作為官方比賽用。<br />
-        卡片資料 © 2016 COVER Corp. / hololive OFFICIAL CARD GAME
+        卡片資料 © 2016 COVER Corp. / hololive OFFICIAL CARD GAME<br />
+        本站程式與自製翻譯保留權利，未經同意請勿轉載或商用（<a href={LINKS.copyright} target="_blank" rel="noopener noreferrer" style={a}>版權聲明</a>）
       </div>
 
       <div style={{ color: "#f4c842", fontWeight: 700, fontSize: 12, marginBottom: 6 }}>資料來源</div>

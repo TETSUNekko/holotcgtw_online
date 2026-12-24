@@ -3,6 +3,8 @@ import cors from 'cors';
 import { existsSync, mkdirSync } from 'fs';
 import { fetchDecklogData } from './decklog-scraper.cjs';
 import path from 'path';
+import { randomInt } from 'crypto';
+import { isIP } from 'net';
 import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
 import { fileURLToPath } from 'url';
 import pg from 'pg';
@@ -10,6 +12,7 @@ import pg from 'pg';
 const { Pool } = pg;
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 3001;
 
 /* ===================== 1) 全域 CORS ===================== */
@@ -29,8 +32,62 @@ app.use(cors({
 }));
 app.options('*', cors());
 
+/* ===================== 1.5) 每 IP 頻率限制 =====================
+   放在 CORS 之後，429 才會帶 CORS header，瀏覽器讀得到錯誤內容。
+   Railway 邊緣代理會覆寫 X-Real-IP；X-Forwarded-For 一律不採用，也不要開 trust proxy。
+   店家／電信業者會共用 IP，所以上限放寬，重運算另外靠第 5.5 節的全域並行上限保護。 */
+const RATE_WINDOW = 10 * 60 * 1000;      // 10 分鐘，時間到全部歸零
+const rateHits = new Map();              // "路由|IP" -> 次數
+let rateReset = Date.now() + RATE_WINDOW;
+setInterval(() => { rateHits.clear(); rateReset = Date.now() + RATE_WINDOW; }, RATE_WINDOW).unref();
+
+let warnedNoIp = false;
+function clientIp(req) {
+  let ip = (req.get('x-real-ip') || '').trim();
+  if (!isIP(ip)) {
+    ip = (req.socket.remoteAddress || '').replace(/^::ffff:/i, '');
+    // 沒有 X-Real-IP 又來自內網，看到的是代理而不是玩家；寧可不限，也不要把所有人當成同一個 IP
+    if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|f[cd])/i.test(ip)) {
+      if (!warnedNoIp) console.warn('[LIMIT] X-Real-IP missing, per-IP limit is OFF');
+      warnedNoIp = true;
+      return null;
+    }
+  }
+  ip = ip.replace(/^::ffff:(?=\d+\.)/i, '');
+  if (isIP(ip) !== 6) return ip;
+  // IPv6 用戶通常分到整個 /64，以前 4 段為單位
+  const [head, tail] = ip.toLowerCase().split('::');
+  const h = head ? head.split(':') : [];
+  const t = tail ? tail.split(':') : [];
+  const full = tail === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t];
+  return full.slice(0, 4).map(x => parseInt(x, 16).toString(16)).join(':');
+}
+
+function rateLimit(name, max) {
+  return (req, res, next) => {
+    const ip = clientIp(req);
+    if (!ip) return next();
+    const key = `${name}|${ip}`;
+    const n = (rateHits.get(key) || 0) + 1;
+    rateHits.set(key, n);
+    res.setHeader('X-RateLimit-Limit', max);
+    res.setHeader('X-RateLimit-Remaining', Math.max(0, max - n));
+    if (n <= max) return next();
+    if (n === max + 1) console.warn(`[LIMIT] ${name} over ${max}`); // 不記 IP
+    res.setHeader('Retry-After', Math.max(1, Math.ceil((rateReset - Date.now()) / 1000)));
+    return res.status(429).json({ error: 'Too many requests, please try again later' });
+  };
+}
+
+app.use('/save', rateLimit('save', 200));
+app.use('/export-deck', rateLimit('export', 100));
+app.use('/import-decklog', rateLimit('import', 60));
+app.use('/og', rateLimit('og', 300));
+app.use('/d', rateLimit('d', 600));
+app.use('/load', rateLimit('load', 600));
+
 /* ===================== 2) 基本中介層 ===================== */
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '100kb' })); // 三區各 200 種卡約 30KB
 
 app.use((req, res, next) => {
   console.log(`[REQ] ${req.method} ${req.url} Origin=${req.headers.origin || '-'}`);
@@ -58,6 +115,13 @@ console.log('[Export] Using CARDS_CDN:', CARDS_CDN);
 // 沿用原彈卡圖的復刻卡、後來補的平行版／PR 卡常常只有 webp 沒傳上 R2，匯出時會變成「?」
 const SITE_WEBP = process.env.SITE_WEBP || 'https://tetsunekko.github.io/holotcgtw/webpcards';
 
+// 一定要有逾時：下載卡住會讓產圖名額永遠不釋放
+async function fetchImage(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return loadImage(Buffer.from(await r.arrayBuffer()));
+}
+
 async function loadCardImage(entry) {
   const file = `${entry.id}${entry.version}`;
   const sources = [`${CARDS_CDN}/${entry.folder}/${file}.png`];
@@ -66,7 +130,7 @@ async function loadCardImage(entry) {
   if (origin !== entry.folder) sources.push(`${CARDS_CDN}/${origin}/${file}.png`);
   sources.push(`${SITE_WEBP}/${entry.folder}/${file}.webp`);
   for (const url of sources) {
-    try { return await loadImage(url); } catch {}
+    try { return await fetchImage(url); } catch {}
   }
   return null;
 }
@@ -96,7 +160,7 @@ async function initDB() {
 function genShareCode(len = 6) {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let s = '';
-  for (let i = 0; i < len; i++) s += alphabet[Math.floor(Math.random() * alphabet.length)];
+  for (let i = 0; i < len; i++) s += alphabet[randomInt(alphabet.length)];
   return s;
 }
 
@@ -111,13 +175,40 @@ function simplifyCards(cards = []) {
   return Array.from(map.values());
 }
 
+// 例：hBP04-009_P_02@hPR。key 會拼進圖片網址，三段都只能是英數與底線
+const KEY_RE = /^(h[A-Za-z]{1,6}\d{0,3}-\d{3})(_[A-Za-z0-9_]{1,20})?@([A-Za-z0-9_]{1,24})$/;
 function parseKey(key) {
-  if (!key) return null;
-  const [idver, folder] = key.split('@');
-  if (!idver || !folder) return null;
-  const m = idver.match(/^(h[A-Za-z]+\d*-\d{3})(_[A-Za-z0-9_]+)?$/);
+  const m = typeof key === 'string' && key.match(KEY_RE);
   if (!m) return null;
-  return { id: m[1], version: m[2] || '_C', folder };
+  return { id: m[1], version: m[2] || '_C', folder: m[3] };
+}
+
+const httpError = (status, message) => Object.assign(new Error(message), { status });
+
+// 只擋格式與誇張的數量；未完成或不合規的牌組照樣可以存
+const MAX_KINDS = 200, MAX_COUNT = 999;
+function readDeck(body) {
+  const { oshi = [], deck = [], energy = [] } = body || {};
+  for (const [name, cards] of Object.entries({ oshi, deck, energy })) {
+    if (!Array.isArray(cards)) throw httpError(400, `${name} must be an array`);
+    if (cards.length > MAX_KINDS) throw httpError(400, `${name} has too many cards`);
+    let total = 0;
+    for (const c of cards) {
+      if (!parseKey(c?.key)) throw httpError(400, `Invalid card key in ${name}`);
+      const n = c.count ?? 1;
+      if (!Number.isInteger(n) || n < 1) throw httpError(400, `Invalid card count in ${name}`);
+      total += n;
+    }
+    if (total > MAX_COUNT) throw httpError(400, `${name} has too many cards`);
+  }
+  return { oshi, deck, energy };
+}
+
+// 本站分享碼固定 6 碼。長度不同但仍是英數的回 404，前端靠這個 404 改當 Deck Log 代碼再查一次
+const SHARE_CODE_RE = /^[A-Z0-9]{6}$/i;
+function checkShareCode(code) {
+  if (SHARE_CODE_RE.test(code)) return;
+  throw /^[A-Z0-9]+$/i.test(code) ? httpError(404, 'Code not found') : httpError(400, 'Invalid code');
 }
 
 async function cleanExpiredCodes() {
@@ -129,35 +220,55 @@ async function cleanExpiredCodes() {
   }
 }
 
+/* ===================== 5.5) 全域並行上限 =====================
+   產圖與開瀏覽器很吃記憶體：同時最多 max 個，其餘排隊，排隊滿或等超過 20 秒就回 503。
+   名額等 fn 真正結束才釋放，與回應是否已逾時無關。 */
+function createGate(name, max, maxQueue, maxWait = 20000) {
+  let active = 0;
+  const queue = [];
+  const busy = () => {
+    console.warn(`[BUSY] ${name} active=${active} queue=${queue.length}`);
+    return httpError(503, 'Server busy, please try again later');
+  };
+  return async (fn) => {
+    if (active < max) active++;
+    else {
+      if (queue.length >= maxQueue) throw busy();
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          queue.splice(queue.indexOf(enter), 1);
+          reject(busy());
+        }, maxWait);
+        const enter = () => { clearTimeout(timer); resolve(); };
+        queue.push(enter);
+      });
+    }
+    try {
+      return await fn();
+    } finally {
+      const next = queue.shift();
+      if (next) next(); // 名額直接交給下一個，active 不變
+      else active--;
+    }
+  };
+}
+const renderGate = createGate('render', 2, 10);
+const importGate = createGate('import', 2, 6);
+
+// 同一個 key 正在處理時共用同一個結果，不重複做
+function shareInFlight(map, key, fn) {
+  if (!map.has(key)) map.set(key, fn().finally(() => map.delete(key)));
+  return map.get(key);
+}
+
 /* ===================== 6) 健康檢查 ===================== */
 app.get('/', (req, res) => res.type('text').send('OK'));
 app.get('/healthz', (req, res) => res.json({ ok: true, uptime: process.uptime() }));
-app.get('/debug/ping', (req, res) => res.json({ ok: true, ts: Date.now() }));
-
-/* canvas 文字渲染測試 — 回傳一張小圖，確認字體是否正常 */
-app.get('/debug/canvas-text', async (_req, res) => {
-  try {
-    const c = createCanvas(200, 60);
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#222';
-    ctx.fillRect(0, 0, 200, 60);
-    ctx.font = 'bold 24px NotoSans';
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillText('x3 test OK', 100, 40);
-    res.setHeader('Content-Type', 'image/png');
-    const buf = await c.encode('png');
-    res.end(buf);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
 
 /* ===================== 7) 六碼分享 ===================== */
-app.post('/save', async (req, res) => {
+app.post('/save', async (req, res, next) => {
   try {
-    const { oshi = [], deck = [], energy = [] } = req.body || {};
+    const { oshi, deck, energy } = readDeck(req.body);
     const payload = {
       oshi: simplifyCards(oshi),
       deck: simplifyCards(deck),
@@ -182,36 +293,16 @@ app.post('/save', async (req, res) => {
     console.log('[SAVE] new share code:', code);
     res.json({ code });
   } catch (e) {
+    if (e.status) return next(e);
     console.error('POST /save error:', e);
     res.status(500).json({ error: 'Save failed' });
   }
 });
 
-app.post('/save/:code', async (req, res) => {
+app.get('/load/:code', async (req, res, next) => {
   try {
     const { code } = req.params;
-    const { oshi = [], deck = [], energy = [] } = req.body || {};
-    const payload = {
-      oshi: simplifyCards(oshi),
-      deck: simplifyCards(deck),
-      energy: simplifyCards(energy),
-    };
-    await pool.query(
-      `INSERT INTO deck_codes (code, payload)
-       VALUES ($1, $2)
-       ON CONFLICT (code) DO UPDATE SET payload = $2, created_at = NOW()`,
-      [code, JSON.stringify(payload)]
-    );
-    res.json({ success: true });
-  } catch (e) {
-    console.error('POST /save/:code error:', e);
-    res.status(500).json({ error: 'Save failed' });
-  }
-});
-
-app.get('/load/:code', async (req, res) => {
-  try {
-    const { code } = req.params;
+    checkShareCode(code);
     const { rows } = await pool.query(
       'SELECT payload, created_at FROM deck_codes WHERE code = $1',
       [code]
@@ -225,25 +316,44 @@ app.get('/load/:code', async (req, res) => {
 
     return res.json(rows[0].payload);
   } catch (e) {
+    if (e.status) return next(e);
     console.error('GET /load/:code error:', e);
     res.status(500).json({ error: 'Load failed' });
   }
 });
 
 /* ===================== 8) 五碼 decklog 匯入 ===================== */
+const importCache = new Map();           // code -> { data, ts }
+const importPending = new Map();         // code -> Promise
+const IMPORT_TTL = 5 * 60 * 1000;
+const IMPORT_MAX = 200;
+
 app.get('/import-decklog/:code', async (req, res, next) => {
   try {
     const code = (req.params.code || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,10}$/.test(code)) throw httpError(400, 'Invalid Deck Log code');
     console.log('[/import-decklog] hit:', code);
 
     if (req.query.dry === '1') {
       return res.json({ oshi: [], deck: [], energy: [], _dry: true, code });
     }
 
-    const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Decklog fetch timeout')), 30000)
-    );
-    const data = await Promise.race([fetchDecklogData(code), timeoutPromise]);
+    const hit = importCache.get(code);
+    if (hit && Date.now() - hit.ts < IMPORT_TTL) return res.json(hit.data);
+
+    // 逾時只結束這次回應；背景抓取仍占著名額，做完會進快取，玩家重試就拿得到
+    let timer;
+    const timeoutPromise = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Decklog fetch timeout')), 45000);
+    });
+    const job = shareInFlight(importPending, code, () => importGate(async () => {
+      const data = await fetchDecklogData(code);
+      importCache.delete(code);
+      if (importCache.size >= IMPORT_MAX) importCache.delete(importCache.keys().next().value);
+      importCache.set(code, { data, ts: Date.now() });
+      return data;
+    }));
+    const data = await Promise.race([job, timeoutPromise]).finally(() => clearTimeout(timer));
 
     console.log('[/import-decklog] ok', {
       oshi: data.oshi?.length || 0,
@@ -291,7 +401,7 @@ async function renderDeckImage({ oshi = [], deck = [], energy = [] }) {
     // 背景圖從 CDN 讀取
     try {
       const bgUrl = `${CARDS_CDN}/backgrounds/wood.jpg`;
-      const bgImg = await loadImage(bgUrl);
+      const bgImg = await fetchImage(bgUrl);
       ctx.drawImage(bgImg, 0, 0, canvasW, canvasH);
     } catch (e) {
       console.warn('⚠️ 背景載入失敗，改用灰色背景');
@@ -385,7 +495,7 @@ async function renderDeckImage({ oshi = [], deck = [], energy = [] }) {
     // 並行載入背景 + 所有卡片圖
     const bgUrl = `${CARDS_CDN}/backgrounds/wood.jpg`;
     const [bgResult, ...imgResults] = await Promise.all([
-      loadImage(bgUrl).catch(() => null),
+      fetchImage(bgUrl).catch(() => null),
       ...drawJobs.map(job => loadCardImage(job.entry)),
     ]);
 
@@ -425,11 +535,11 @@ async function renderDeckImage({ oshi = [], deck = [], energy = [] }) {
 
 app.post('/export-deck', async (req, res, next) => {
   try {
-    const buf = await renderDeckImage(req.body || {});
+    const deck = readDeck(req.body);
+    const buf = await renderGate(() => renderDeckImage(deck));
     res.setHeader('Content-Type', 'image/png');
     return res.end(buf);
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
     return next(err);
   }
 });
@@ -440,7 +550,9 @@ app.post('/export-deck', async (req, res, next) => {
 const SITE_URL = process.env.SITE_URL || 'https://tetsunekko.github.io/holotcgtw/';
 const ogCache = new Map();               // code -> { buf, ts }
 const OG_TTL = 60 * 60 * 1000;           // 1 小時
-const OG_MAX = 100;
+const OG_MAX_BYTES = 100 * 1024 * 1024;  // 一張圖 4～12MB，用總大小算，不能用張數
+let ogBytes = 0;
+const ogPending = new Map();             // code -> Promise
 
 async function loadPayload(code) {
   const { rows } = await pool.query(
@@ -454,6 +566,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 app.get('/og/:code.png', async (req, res, next) => {
   try {
     const code = (req.params.code || '').trim().toUpperCase();
+    checkShareCode(code);
     const hit = ogCache.get(code);
     if (hit && Date.now() - hit.ts < OG_TTL) {
       res.setHeader('Content-Type', 'image/png');
@@ -464,13 +577,18 @@ app.get('/og/:code.png', async (req, res, next) => {
     const payload = await loadPayload(code);
     if (!payload) return res.status(404).json({ error: 'Code not found' });
 
-    const buf = await renderDeckImage({
-      oshi: payload.oshi || [], deck: payload.main || payload.deck || [], energy: payload.energy || [],
-    });
-
-    // 超過上限就丟掉最舊的（Map 是插入順序）
-    if (ogCache.size >= OG_MAX) ogCache.delete(ogCache.keys().next().value);
-    ogCache.set(code, { buf, ts: Date.now() });
+    const buf = await shareInFlight(ogPending, code, () => renderGate(async () => {
+      const buf = await renderDeckImage({
+        oshi: payload.oshi || [], deck: payload.main || payload.deck || [], energy: payload.energy || [],
+      });
+      const drop = (k) => { ogBytes -= ogCache.get(k)?.buf.length || 0; ogCache.delete(k); };
+      drop(code);
+      ogCache.set(code, { buf, ts: Date.now() });
+      ogBytes += buf.length;
+      // 超過上限就丟掉最舊的（Map 是插入順序）
+      while (ogBytes > OG_MAX_BYTES) drop(ogCache.keys().next().value);
+      return buf;
+    }));
 
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -483,7 +601,7 @@ app.get('/og/:code.png', async (req, res, next) => {
 app.get('/d/:code', async (req, res, next) => {
   try {
     const code = (req.params.code || '').trim().toUpperCase();
-    const payload = await loadPayload(code);
+    const payload = SHARE_CODE_RE.test(code) ? await loadPayload(code) : null;
     const target = `${SITE_URL}?code=${encodeURIComponent(code)}`;
 
     if (!payload) {
@@ -497,7 +615,9 @@ app.get('/d/:code', async (req, res, next) => {
     const n = (a) => (a || []).reduce((s, c) => s + (c.count || 1), 0);
     const title = `HoloTCG 牌組 ${code}`;
     const desc = `主推 ${n(payload.oshi)} 張・主卡組 ${n(payload.main || payload.deck)} 張・能量 ${n(payload.energy)} 張`;
-    const img = `${req.protocol}://${req.get('host')}/og/${encodeURIComponent(code)}.png`;
+    // 沒開 trust proxy，req.protocol 在 Railway 上會是 http，改看代理帶的 header
+    const proto = req.get('x-forwarded-proto') === 'https' ? 'https' : req.protocol;
+    const img = `${proto}://${req.get('host')}/og/${encodeURIComponent(code)}.png`;
 
     res.type('html').send(`<!doctype html>
 <html lang="zh-TW"><head><meta charset="utf-8">
@@ -521,6 +641,11 @@ app.get('/d/:code', async (req, res, next) => {
 
 /* ===================== 10) 全域錯誤處理 ===================== */
 app.use((err, req, res, next) => {
+  const status = err?.status;
+  if ((status >= 400 && status < 500) || status === 503) {
+    if (status === 503) res.setHeader('Retry-After', 10);
+    return res.status(status).json({ error: err.message });
+  }
   console.error('[ERR]', err?.stack || err?.message || err);
   res.status(500).json({ error: 'Server error' });
 });

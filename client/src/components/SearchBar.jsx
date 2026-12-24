@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { track } from '../utils/track';
 import ReactDOM from "react-dom";
 import { SERIES_LIST } from "./seriesList";
+import { LINKS } from "./SideNav";
 
 const CHIP = {
   display: "inline-flex", alignItems: "center", gap: "5px",
@@ -430,7 +431,10 @@ ${link}`));
               <div style={{ height: 1, background: "#2d2440", margin: "4px 0" }} />
               <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" style={MENU_LINK}>✉️ 意見回饋</a>
               <a href="https://www.facebook.com/HoONeko" target="_blank" rel="noopener noreferrer" style={MENU_LINK}>🎨 翻譯圖：鳳凰貓</a>
-              <div style={{ padding: "6px 14px 8px", fontSize: "11px", color: "#7a6a90" }}>© 2016 COVER Corp.</div>
+              <div style={{ padding: "6px 14px 8px", fontSize: "11px", color: "#7a6a90", lineHeight: 1.6 }}>
+                卡片 © 2016 COVER Corp.<br />
+                程式與自製翻譯：<a href={LINKS.copyright} target="_blank" rel="noopener noreferrer" style={{ color: "#a99bc0" }}>保留權利</a>
+              </div>
             </div>
           </PortalDropdown>
         </div>
@@ -497,7 +501,7 @@ ${link}`));
         {/* 版權 */}
         {showMeta && (
         <span style={{ fontSize: "11px", color: "#c9b8e0", flexShrink: 0 }}>
-          © 2016 COVER Corp.
+          卡片 © 2016 COVER Corp.・<a href={LINKS.copyright} target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>版權聲明</a>
         </span>
         )}
       </div>
