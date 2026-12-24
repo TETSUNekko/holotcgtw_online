@@ -195,6 +195,12 @@ Google 搜尋的頭像與網站名稱只看網域首頁，不支援子目錄。�
   每次建置都回頭檢查歷史賽事，任何一段 30 天達標過就產頁，不需另存名單。前提是 `index.json` 保留全部歷史賽事，**不要刪舊資料，也不要調高門檻**。
 - 頁面刻意不顯示玩家姓名。牌組資料對不上時 build 會失敗，要檢查 `tournament-data` 分支的檔案。
 
+**首頁簡介**（2026-12-24）：[index.html](client/index.html) 的 `#root` 裡放了真正的簡介與連結，當作載入中畫面，React 啟動後會取代它；沒有 JS 或程式沒載到時會留在畫面上。
+- 樣式寫在 `index.html` 裡，寬度、配色與置中方式比照 `WelcomeModal`，改其中一個時另一個也要看，否則切換時會跳動。
+- Google 執行 JS 後看不到這段，所以 `WelcomeModal`（每次進站都會顯示）也有一句說明，以及到 `/qa/`、`/oshi/` 的真連結，不要拿掉。
+- canonical 固定指向首頁，`?q=`、`?code=` 等網址不會被當成重複頁面。標題與描述改了要同步改 `og:title`、`og:description`。
+- 會變動的數字（卡片數、頁數）不要寫進簡介。功能有增減時，簡介與結構化資料（`WebApplication`）要一起更新，不要放評分。
+
 **自動部署**（2026-12-24 啟用）：[deploy-site.yml](.github/workflows/deploy-site.yml) 在「大賽資料更新」成功後建置，強制推送到 `holotcgtw` 的 `gh-pages`，也可以手動執行。
 - 金鑰：`holotcgtw` 設定可寫入的 Deploy key（公鑰），本 repo 設定 Actions secret `PAGES_DEPLOY_KEY`（私鑰）。沒有 secret 時會略過，不算失敗。要停用就刪掉 secret 或停用 workflow。
 - ⚠️ 啟用後會部署 main 的最新內容，**推上 main 的前端修改最晚隔天就會上線**，還沒要上線的東西不要推 main。
@@ -204,6 +210,17 @@ Google 搜尋的頭像與網站名稱只看網域首頁，不支援子目錄。�
 
 **版權聲明頁**（2026-12-24）：`/holotcgtw/copyright/`，由 `client/scripts/build-copyright-page.mjs` 從 [COPYRIGHT.md](COPYRIGHT.md) 產生，**要改內容只改 COPYRIGHT.md**。
 轉換器只支援標題（一、二級）、段落、單層清單、粗體、連結，中英文之間要保留 `---`。dev 模式沒有這一頁。
+
+## 💾 牌組備份檔（2026-12-24）
+
+「我的牌組」的下載備份／還原備份，格式與規則都在 [deckStorage.js](client/src/utils/deckStorage.js)，檔案只在使用者的瀏覽器裡處理，不經過後端。
+- 格式：`{ app: "holotcgtw", type: "deck-backup", version: 1, exportedAt, decks: [{ name, updated, oshi, deck, energy }] }`。
+  要加新資料（例如收藏）就在最外層加欄位；舊版讀了會出錯的改法才把 `version` 加 1，並保留讀舊版的能力。
+- 只含已存檔的牌組，不含編輯中的牌組（畫面上有說明）。
+- 還原只新增，不覆蓋：同名且內容相同就略過，同名但內容不同就命名為「名稱（備份）」。整份清單一次寫入，空間不足時維持原樣。
+- 檔案內容不可信：只取需要的欄位重組，卡片 key 用 `KEY_RE` 檢查（**跟 `server.js` 的 `KEY_RE` 相同，改一邊要改兩邊**），一副最多 1,000 張、最多 5,000 副、10MB。
+  格式正確但本站沒有卡圖的卡會保留，畫面顯示「缺圖」。
+- GA 事件：`deck_backup`、`deck_restore`（還原成功才送），不帶任何牌組內容。
 
 ## 🔒 改成私有 repo（2026-12-24 準備好，尚未執行）
 
@@ -242,7 +259,8 @@ Google 搜尋的頭像與網站名稱只看網域首頁，不支援子目錄。�
   - 已經開始的工作會做完，斷線的人在做完前仍占自己的 IP 名額，避免用「開始後斷線」繞過上限。
 - 前端遇到 429／503 顯示「目前使用人數較多，請稍後再試」（`api.js` 的 `BUSY_MESSAGE`、`httpFailure`）。新增 API 呼叫時失敗要丟 `httpFailure`。
 - 強制關閉瀏覽器時，Linux 用 `process.kill(-pid)` 清掉整個程序群組（puppeteer 在非 Windows 預設 `detached`；升級 puppeteer 時要確認仍是如此）。
-- 匯出圖字體用 `fonts/NotoSans.ttf`（2026-12-24 換上）。`fonts/NotoSans-Bold.ttf` 內容其實是 GitHub 的 404 網頁，不要用；`registerFromPath` 失敗只回傳空值不會拋錯，所以程式有檢查。
+- 匯出圖字體用 `fonts/NotoSans.ttf`（可變字體）和 `fonts/NotoSans-Bold.ttf`（從前者用 fontTools 取出的 700 粗體）。正式站的 `@napi-rs/canvas` 0.1.97 不會從可變字體取粗體，**兩個檔都要註冊**；本機用較新版測會看不出問題。`registerFromPath` 失敗只回傳空值不會拋錯，所以程式有檢查。
+- **頁面說明文字**一律收合：標題旁用 `tourUi.jsx` 的 `InfoTip`（「!」），其他地方用 `<details>`，不要再加常駐的說明框。會影響操作的提醒（缺圖、牌組檢查）才直接顯示。
 - **部署後舊分頁變空白**：舊分頁延遲載入的程式檔已被新版取代。`main.jsx` 監聽 `vite:preloadError`，自動重新整理一次（2026-12-24 之前開著的舊分頁沒有這段，要手動重新整理）。
   名額等工作真正結束才釋放，所以裡面的每一步都要有逾時（卡圖用 `fetchImage`，不要直接 `loadImage(網址)`）。
 - **卡片 key 格式**：`KEY_RE` 只接受 `h` 開頭卡號＋`_版本`＋`@資料夾`（英數與底線，資料夾最長 24 字）。

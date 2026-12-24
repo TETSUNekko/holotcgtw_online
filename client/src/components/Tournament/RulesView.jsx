@@ -1,7 +1,7 @@
 // 規則 Q&A：官方 Q&A（日文原文＋Claude 中文翻譯，可切換）。資料由 fetch-qa.cjs 產生（tournament-data/qa.json），譯文來自 qa-zh.json
 import React, { useEffect, useMemo, useState } from "react";
 import { track } from "../../utils/track";
-import { C, chip, btn, CardThumb } from "./tourUi";
+import { C, chip, btn, CardThumb, InfoTip } from "./tourUi";
 import { TOURNAMENT_BASE, cardLabel, cardById, keyFor } from "./tournamentData";
 import { webpUrlFromKey } from "../../utils/imageIndex";
 import ZoomModal from "../DeckBuilder/ZoomModal";
@@ -157,8 +157,15 @@ export default function RulesView({ query = "", onQuery, onHome, left = 0 }) {
         borderBottom: `1px solid ${C.border}`, padding: "12px 20px", display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
         {onHome && <button style={btn()} onClick={onHome}>← 回到組牌</button>}
         <div style={{ flex: 1, minWidth: 220 }}>
-          <div style={{ fontSize: 20, fontWeight: 800 }}>📖 規則 Q&A</div>
-          <div style={{ fontSize: 12, color: C.sub }}>官方 Q&A・資料來源：hololive OFFICIAL CARD GAME{data && `・更新於 ${data.updated.slice(0, 10)}`}{data && `・已翻譯 ${data.items.filter(i => i.zh).length}/${data.items.length} 條`}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 20, fontWeight: 800 }}>📖 規則 Q&A
+            <InfoTip label="翻譯與搜尋說明">
+              中文為本站翻譯（卡名、用語依本站譯名），僅供參考；所有裁定以<a href={`${OFFICIAL}/rules/question/`} target="_blank" rel="noopener noreferrer" style={{ color: C.accent }}>官方網站</a>的日文原文為準，有疑問時請按「看日文原文」對照。
+              <br />資料來源：hololive OFFICIAL CARD GAME。
+              <br />搜尋可以用中文或日文，也可以用中文卡名、卡號、Q 編號。
+              <br />想分享某張卡的 Q&A，可以用<a href={`${import.meta.env.BASE_URL}qa/`} target="_blank" rel="noopener noreferrer" style={{ color: C.accent }}>依卡片整理的頁面</a>。
+            </InfoTip>
+          </div>
+          <div style={{ fontSize: 12, color: C.sub }}>官方 Q&A・中文為本站翻譯{data && `・更新於 ${data.updated.slice(0, 10)}`}</div>
         </div>
         <div style={{ display: "flex", borderRadius: 20, border: `1px solid ${C.border2}`, overflow: "hidden", flexShrink: 0 }}>
           {[["zh", "中文"], ["ja", "日本語"]].map(([v, l]) => (
@@ -191,12 +198,6 @@ export default function RulesView({ query = "", onQuery, onHome, left = 0 }) {
               </a>
             ))}
           </div>
-        </div>
-
-        <div style={{ fontSize: 12.5, color: "#e8d9a8", border: "1px solid #a8862a66", background: "#2e261433", borderRadius: 10, padding: "8px 14px", marginBottom: 14, lineHeight: 1.7 }}>
-          ⚠️ 中文為本站翻譯（卡名、用語依本站譯名），僅供參考；所有裁定以<a href={`${OFFICIAL}/rules/question/`} target="_blank" rel="noopener noreferrer" style={{ color: C.accent }}>官方網站</a>的日文原文為準，有疑問時請按「看日文原文」對照。
-          搜尋可以用中文或日文，也可以用中文卡名、卡號、Q 編號。
-          想分享某張卡的 Q&A，可以用<a href={`${import.meta.env.BASE_URL}qa/`} target="_blank" rel="noopener noreferrer" style={{ color: C.accent }}>依卡片整理的頁面</a>。
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>

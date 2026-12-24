@@ -6,21 +6,53 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#1a1625" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HoloTCG 繁中 | Hololive TCG 牌組建構器</title>
-    <meta name="description" content="Hololive TCG 繁體中文卡牌資料庫與牌組建構器。支援查牌、建組、起手模擬與一鍵匯出牌組圖片。" />
-    <meta name="keywords" content="Hololive TCG, HoloTCG, 繁體中文, 牌組建構器, 卡牌資料庫, holotcgtw" />
+    <title>HoloTCG 繁中 | hololive 卡牌（hOCG）查卡與牌組工具</title>
+    <meta name="description" content="hololive 卡牌（hololive OFFICIAL CARD GAME，hOCG／ホロカ）的繁體中文 TCG 工具：查卡、組牌、起手測試、匯出牌組圖片，並整理規則 Q&amp;A 與主推環境。玩家自製，非官方、非營利。" />
+    <!-- 網站用 ?q=、?code= 等參數，統一指向首頁，避免被當成重複頁面 -->
+    <link rel="canonical" href="https://tetsunekko.github.io/holotcgtw/" />
     <meta name="author" content="TETSUNekko" />
     <!-- Open Graph / LINE / Discord 分享預覽 -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://tetsunekko.github.io/holotcgtw/" />
-    <meta property="og:title" content="HoloTCG 繁中 | Hololive TCG 牌組建構器" />
-    <meta property="og:description" content="Hololive TCG 繁體中文卡牌資料庫與牌組建構器。支援查牌、建組、起手模擬與一鍵匯出牌組圖片。" />
+    <meta property="og:title" content="HoloTCG 繁中 | hololive 卡牌（hOCG）查卡與牌組工具" />
+    <meta property="og:description" content="hololive 卡牌（hololive OFFICIAL CARD GAME，hOCG／ホロカ）的繁體中文 TCG 工具：查卡、組牌、起手測試、匯出牌組圖片，並整理規則 Q&amp;A 與主推環境。玩家自製，非官方、非營利。" />
     <meta property="og:locale" content="zh_TW" />
     <meta property="og:site_name" content="HoloTCG 繁中" />
     <meta property="og:image" content="https://tetsunekko.github.io/holotcgtw/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "HoloTCG 繁中",
+        "url": "https://tetsunekko.github.io/holotcgtw/",
+        "description": "hololive OFFICIAL CARD GAME（hOCG）的繁體中文查卡與牌組工具，玩家自製，非官方、非營利。",
+        "image": "https://tetsunekko.github.io/holotcgtw/og-image.png",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "zh-Hant-TW",
+        "isAccessibleForFree": true,
+        "author": { "@type": "Person", "name": "TETSUNekko" }
+      }
+    </script>
+    <!-- 載入中畫面（#root 裡的 .intro）。樣式寫在這裡，程式與 CSS 都沒載到時也能正常顯示；位置與配色比照 WelcomeModal，切換時才不會跳動 -->
+    <style>
+      .intro { height: 100%; overflow-y: auto; display: flex; padding: 16px; box-sizing: border-box; background: #100b1a; color: #a090b8; font: 13px/1.7 system-ui, "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+      .intro main { width: 100%; max-width: 520px; margin: auto; padding: 24px 28px; box-sizing: border-box; border: 1px solid #3d3155; border-radius: 16px; background: #1e1830; }
+      .intro header { text-align: center; }
+      .intro-badge { display: inline-block; padding: 3px 12px; border: 1px solid #6b3fa0; border-radius: 20px; background: #2d1e40; color: #c084fc; font-size: 12px; }
+      .intro h1 { margin: 12px 0 8px; color: #f0e6ff; font-size: 20px; font-weight: 500; line-height: 1.5; }
+      .intro p { margin: 0; }
+      .intro ul { margin: 16px 0; padding-left: 20px; }
+      .intro li { margin: 4px 0; }
+      .intro b { color: #f0e6ff; font-weight: 500; }
+      .intro a { color: #c084fc; text-decoration: underline; }
+      .intro .intro-status { margin: 16px 0; padding: 10px 14px; border: 1px solid #6b3fa0; border-radius: 8px; background: #2d1e40; color: #f0e6ff; }
+      .intro small { display: block; color: #8b7aa0; font-size: 11px; }
+    </style>
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-3B67TCHDW8"></script>
     <script>
@@ -34,7 +66,26 @@
     <!-- End Cloudflare Web Analytics -->
   </head>
   <body>
-    <div id="root"></div>
+    <!-- React 啟動後會取代 #root 的內容；程式沒載到時這段會留在畫面上 -->
+    <div id="root">
+      <div class="intro">
+        <main>
+          <header>
+            <span class="intro-badge">🔰 非營利個人專案</span>
+            <h1>HoloTCG 繁中：hololive 卡牌查卡與牌組工具</h1>
+            <p>hololive OFFICIAL CARD GAME（hOCG，日文簡稱「ホロカ」）的繁體中文工具，用瀏覽器就能使用，不用註冊。</p>
+          </header>
+          <ul>
+            <li><b>查卡</b>：用卡名、卡號、顏色、階級、彈數或標籤找卡片，部分卡片附中文翻譯圖</li>
+            <li><b>組牌</b>：檢查牌組、測試起手與計算機率，可匯出牌組圖片、用代碼分享，或匯入 Deck Log 牌組</li>
+            <li><b>規則</b>：<a href="/holotcgtw/qa/">規則 Q&amp;A 中文翻譯</a>，依卡片整理官方問答</li>
+            <li><b>環境</b>：<a href="/holotcgtw/oshi/">主推牌組環境排名</a>，統計日本大賽的入賞牌組</li>
+          </ul>
+          <p class="intro-status">查卡與組牌工具載入中（需要 JavaScript）。如果一直停在這個畫面，請重新整理。</p>
+          <small>玩家自製的非官方工具，與 COVER Corp.、Bushiroad 沒有合作關係（<a href="/holotcgtw/copyright/">版權聲明</a>）。卡片資料 © 2016 COVER Corp. / hololive OFFICIAL CARD GAME</small>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

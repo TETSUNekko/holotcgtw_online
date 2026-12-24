@@ -337,7 +337,7 @@ ${link}`));
             style={{ ...BTN, borderColor: "#6b3fa0", color: "#c084fc", background: "#2d1e40" }}
             onClick={() => { track('my_decks'); onMyDecks(); }}
           >
-            📁 我的牌組
+            📁 我的牌組／備份
           </button>
         
           <button

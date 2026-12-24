@@ -1,6 +1,8 @@
 // src/components/DeckBuilder/MyDecksModal.jsx —— 本機多牌組存檔
-import React, { useState } from "react";
-import { listDecks, saveDeck, removeDeck, renameDeck } from "../../utils/deckStorage";
+import React, { useRef, useState } from "react";
+import { listDecks, saveDeck, removeDeck, renameDeck, makeBackup, readBackup, planRestore, restoreDecks } from "../../utils/deckStorage";
+import { byKey } from "../../utils/imageIndex";
+import { track } from "../../utils/track";
 
 const fmt = (ts) => {
   const d = new Date(ts);
@@ -11,6 +13,7 @@ const fmt = (ts) => {
 function MyDecksModal({ current, onLoad, onClose }) {
   const [decks, setDecks] = useState(listDecks);
   const [name, setName] = useState("");
+  const fileRef = useRef(null);
   const refresh = () => setDecks(listDecks());
 
   const total = current.oshi.length + current.deck.length + current.energy.length;
@@ -22,6 +25,47 @@ function MyDecksModal({ current, onLoad, onClose }) {
     if (!saveDeck(n, current)) { alert("❌ 儲存失敗，瀏覽器可能不允許本機儲存（無痕模式？）"); return; }
     setName("");
     refresh();
+  };
+
+  const doBackup = () => {
+    const url = URL.createObjectURL(new Blob([makeBackup()], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `holotcgtw-牌組備份-${fmt(Date.now()).slice(0, 10).replaceAll("/", "-")}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // iOS Safari 會先跳出確認視窗，太早釋放會下載失敗
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    track("deck_backup");
+  };
+
+  const doRestore = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = ""; // 清掉才能再選同一個檔案
+    if (!file) return;
+    try {
+      const { decks: incoming, bad, exportedAt } = await readBackup(file);
+      const { added, renamed } = planRestore(incoming);
+      const skipped = incoming.length - added.length;
+      const unknown = added.flatMap(d => [...d.oshi, ...d.deck, ...d.energy]).filter(k => !byKey[k]).length;
+      const notes = [
+        renamed && `・其中 ${renamed} 副跟現有牌組同名但內容不同，名稱會加上「（備份）」`,
+        skipped && `・略過 ${skipped} 副：已經有同名且內容相同的牌組`,
+        bad && `・略過 ${bad} 副：內容不正確`,
+        unknown && `・有 ${unknown} 張卡本站目前沒有卡圖，會保留並顯示「缺圖」`,
+      ].filter(Boolean).map(s => `\n${s}`).join("");
+      if (!added.length) { alert(`沒有需要新增的牌組。${notes}`); return; }
+      const when = exportedAt ? `（${fmt(exportedAt)} 備份）` : "";
+      if (!window.confirm(`會新增 ${added.length} 副牌組${when}，現有的牌組不會改變。${notes}\n\n要還原嗎？`)) return;
+      const done = restoreDecks(incoming);
+      if (!done) { alert("❌ 瀏覽器的儲存空間不足，沒有還原任何牌組；現有的牌組沒有改變。請刪除一些牌組後再試。"); return; }
+      refresh();
+      track("deck_restore");
+      alert(`✅ 已新增 ${done.added.length} 副牌組`);
+    } catch (err) {
+      alert(`❌ ${err.message}。現有的牌組沒有改變。`);
+    }
   };
 
   const btn = {
@@ -67,8 +111,18 @@ function MyDecksModal({ current, onLoad, onClose }) {
             opacity: name.trim() ? 1 : 0.4, cursor: name.trim() ? "pointer" : "not-allowed",
           }}>存檔</button>
         </div>
-        <div style={{ fontSize: "10px", color: "#4a3f5c", marginBottom: "12px" }}>
-          存在你自己的瀏覽器裡，清除瀏覽資料就會不見。換裝置可以用「分享代碼」，但代碼只保留 90 天，請不要當作長期備份。
+        <details style={{ fontSize: "11px", color: "#8b7aa0", marginBottom: "8px", lineHeight: 1.6 }}>
+          <summary style={{ cursor: "pointer" }}>牌組只存在這個瀏覽器，記得備份</summary>
+          清除瀏覽資料後牌組就會不見。要長期保存或換裝置，請下載備份檔，再到新裝置還原（分享代碼只保留 90 天）。<br />
+          備份只包含下面已存檔的牌組，編輯中的牌組請先存檔。
+        </details>
+        <div style={{ display: "flex", gap: "6px", marginBottom: "12px" }}>
+          <button onClick={doBackup} disabled={!decks.length} style={{
+            ...btn, flex: 1, padding: "9px 10px", fontSize: "13px", borderColor: "#6b3fa0", color: "#c084fc", background: "#2d1e40",
+            opacity: decks.length ? 1 : 0.4, cursor: decks.length ? "pointer" : "not-allowed",
+          }}>⬇️ 下載備份</button>
+          <button onClick={() => fileRef.current.click()} style={{ ...btn, flex: 1, padding: "9px 10px", fontSize: "13px", borderColor: "#6b3fa0", color: "#c084fc", background: "#2d1e40" }}>⬆️ 還原備份</button>
+          <input ref={fileRef} type="file" accept=".json,application/json" onChange={doRestore} style={{ display: "none" }} />
         </div>
 
         {/* 清單 */}
@@ -82,9 +136,9 @@ function MyDecksModal({ current, onLoad, onClose }) {
               display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap",
             }}>
               <div style={{ flex: 1, minWidth: "130px" }}>
-                <div style={{ fontSize: "13px", color: "#c9b8e0" }}>{d.name}</div>
+                <div style={{ fontSize: "13px", color: "#c9b8e0", overflowWrap: "anywhere" }}>{d.name}</div>
                 <div style={{ fontSize: "10px", color: "#4a3f5c" }}>
-                  主推 {d.oshi.length}／主卡 {d.deck.length}／能量 {d.energy.length}　·　{fmt(d.updated)}
+                  主推 {d.oshi.length}／主卡 {d.deck.length}／能量 {d.energy.length} · {fmt(d.updated)}
                 </div>
               </div>
               <button style={{ ...btn, borderColor: "#2d6e50", color: "#5dbf94", background: "#1a3028" }}

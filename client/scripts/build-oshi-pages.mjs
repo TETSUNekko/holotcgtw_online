@@ -70,6 +70,7 @@ const CSS = `
 .stats dt{font-size:13px;color:#b3a7c7}
 .stats dd{margin:0;font-size:1.4rem;font-weight:800;line-height:1.4}
 .stats dd small{display:block;font-size:12px;font-weight:400;color:#a89bbd;line-height:1.5}
+.note summary{cursor:pointer}
 .note{border:1px solid #a8862a66;background:#2e261433;border-radius:10px;padding:10px 14px;font-size:14px;color:#e8d9a8;margin:16px 0}
 .cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:16px 12px}
 .cards li{font-size:13px;line-height:1.5}
@@ -95,7 +96,7 @@ const { urls, write, finish } = createSection({
   footer: `資料來源：ブシナビ／Deck Log 公開的日本官方賽事入賞牌組。只反映日本環境，僅供參考，不代表台灣環境或最強構築。統計期間：${period}，資料更新：${updated}`,
 });
 const CRUMB = ["主推環境", `${BASE}oshi/`];
-const NOTE = `<p class="note">統計期間 ${period}，資料更新 ${updated}。只計入日本 ${minPlayers} 人以上的官方賽事，不含卡墊賽等限定構築賽。只反映日本環境，僅供參考。</p>`;
+const NOTE = `<details class="note"><summary>統計期間 ${period}（日本賽事）</summary>資料更新 ${updated}。只計入日本 ${minPlayers} 人以上的官方賽事，不含卡墊賽等限定構築賽。只反映日本環境，僅供參考。</details>`;
 
 const stat = (label, value, note) => `<div><dt>${label}</dt><dd>${value}<small>${note}</small></dd></div>`;
 const titleRate = t => (t.enough

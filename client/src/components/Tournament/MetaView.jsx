@@ -1,7 +1,7 @@
 // 環境分析：用大賽入賞牌組統計各推し的使用率、核心卡、彈性卡（統計邏輯在 metaStats.js）
 import React, { useEffect, useMemo, useState } from "react";
 import { track } from "../../utils/track";
-import { C, btn, Segmented, rankLabel, rankColor, CardThumb, TierBadge } from "./tourUi";
+import { C, btn, Segmented, rankLabel, rankColor, CardThumb, TierBadge, InfoTip } from "./tourUi";
 import { loadIndex, loadMonth, zhName, cardLabel, cardById, fmtDate } from "./tournamentData";
 import { buildMeta, cardStats, TIER_CORE, TIER_COMMON, TITLE_AVG, TITLE_MIN, META_DEFAULTS, metaNow, monthsBetween, toEntries, isLimited, limitedCups } from "./metaStats";
 
@@ -14,30 +14,23 @@ const COLOR_ZH = { white: "白", green: "綠", red: "紅", blue: "藍", purple: 
 const pct = (x, d = 1) => `${(x * 100).toFixed(d)}%`;
 const colorOf = id => cardById(id)?.color?.[0] || null;
 
-// ── 資料僅供參考 ─────────────────────────────────────────
-function Disclaimer() {
-  const [open, setOpen] = useState(false);
+// ── 統計說明（收在標題旁的「!」） ─────────────────────────
+function StatsNote() {
   return (
-    <div style={{ border: "1px solid #a8862a66", background: "#2e261433", borderRadius: 10, padding: "10px 14px", marginBottom: 16, fontSize: 13, color: "#e8d9a8", lineHeight: 1.7 }}>
-      ⚠️ <b>資料僅供參考。</b>統計自日本官方賽事的入賞牌組（ブシナビ／Deck Log），反映的是日本當期環境，
-      不代表台灣環境，也不代表「最強構築」。
-      <span onClick={() => setOpen(!open)} style={{ color: C.accent, cursor: "pointer", marginLeft: 6, whiteSpace: "nowrap" }}>
-        {open ? "收起統計方式 ▴" : "統計方式 ▾"}
-      </span>
-      {open && (
-        <ul style={{ margin: "8px 0 0", paddingLeft: 20, color: "#cfc3a0" }}>
-          <li>「一般環境」是可以使用所有卡的標準賽；「卡墊賽」（セレクションカップ）只能用指定商品的卡，環境不同，所以每一屆分開統計。</li>
-          <li>只計入參賽人數達門檻的賽事（預設 16 人以上），小型比賽的名次參考價值較低。</li>
-          <li>使用率 = 該推し的入賞次數 ÷ 全部入賞次數；「冠軍」為第 1 名次數。</li>
-          <li>奪冠率 = 進入前 8 名後拿到冠軍的比例，平均為 {pct(TITLE_AVG)}。只算個人賽且不分組的賽事；進前 8 少於 {TITLE_MIN} 次不顯示。</li>
-          <li>「高於／低於平均」代表差距在統計上夠明顯（95% 信賴區間不含平均值）；標示「接近平均」的，差距可能只是運氣。奪冠率不是對戰勝率。</li>
-          <li>卡片統計以 Deck Log 牌組代碼去重：同一副牌連續參加多場只算一次，避免單一玩家影響結果。</li>
-          <li>獨立牌組少於 {MIN_SAMPLE} 副的推し，樣本太少，不提供卡片統計。</li>
-          <li>卡片依卡號合併（SR、異圖等不同版本算同一張）。</li>
-          <li>分級：核心 ≥ {pct(TIER_CORE, 0)}、常用 ≥ {pct(TIER_COMMON, 0)}、彈性＝其餘有人採用的卡。</li>
-                  </ul>
-      )}
-    </div>
+    <InfoTip label="統計說明">
+      <b>資料僅供參考。</b>統計自日本官方賽事的入賞牌組，反映日本當期環境，不代表台灣環境，也不代表「最強構築」。
+      <ul style={{ margin: "8px 0 0", paddingLeft: 20, listStyle: "disc", color: "#cbbfdc" }}>
+        <li>「一般環境」是可以使用所有卡的標準賽；「卡墊賽」（セレクションカップ）只能用指定商品的卡，環境不同，所以每一屆分開統計。</li>
+        <li>只計入參賽人數達門檻的賽事（預設 16 人以上），小型比賽的名次參考價值較低。</li>
+        <li>使用率 = 該推し的入賞次數 ÷ 全部入賞次數；「冠軍」為第 1 名次數。</li>
+        <li>奪冠率 = 進入前 8 名後拿到冠軍的比例，平均為 {pct(TITLE_AVG)}。只算個人賽且不分組的賽事；進前 8 少於 {TITLE_MIN} 次不顯示。</li>
+        <li>「高於／低於平均」代表差距在統計上夠明顯（95% 信賴區間不含平均值）；標示「接近平均」的，差距可能只是運氣。奪冠率不是對戰勝率。</li>
+        <li>卡片統計以 Deck Log 牌組代碼去重：同一副牌連續參加多場只算一次，避免單一玩家影響結果。</li>
+        <li>獨立牌組少於 {MIN_SAMPLE} 副的推し，樣本太少，不提供卡片統計。</li>
+        <li>卡片依卡號合併（SR、異圖等不同版本算同一張）。</li>
+        <li>分級：核心 ≥ {pct(TIER_CORE, 0)}、常用 ≥ {pct(TIER_COMMON, 0)}、彈性＝其餘有人採用的卡。</li>
+      </ul>
+    </InfoTip>
   );
 }
 
@@ -297,13 +290,12 @@ export default function MetaView({ oshi, onOpenOshi, onBack, onOpenDeck, onHome,
         {onHome && !oshi && <button style={btn()} onClick={onHome}>← 回到組牌</button>}
         {oshi && <button style={btn()} onClick={onBack}>← 全部推し</button>}
         <div>
-          <div style={{ fontSize: 20, fontWeight: 800 }}>📊 環境分析</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 20, fontWeight: 800 }}>📊 環境分析<StatsNote /></div>
           <div style={{ fontSize: 12, color: C.sub }}>日本官方賽事入賞牌組統計・資料來源：ブシナビ / Deck Log{index && `・更新於 ${fmtDate(index.updated)}`}</div>
         </div>
       </div>
 
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: "16px 16px 60px" }}>
-        <Disclaimer />
         <div className="meta-toolbar">
           {cups.length > 0 && (
             <div className="meta-tabs" role="group" aria-label="環境">

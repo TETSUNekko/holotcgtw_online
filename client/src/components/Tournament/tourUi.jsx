@@ -1,5 +1,5 @@
 // 大賽牌組／環境分析共用的樣式與小元件
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { webpUrlFromKey } from "../../utils/imageIndex";
 import { TIERS, keyFor } from "./tournamentData";
 
@@ -16,6 +16,39 @@ export const btn = (color = C.accent) => ({
   fontSize: 13, padding: "7px 14px", borderRadius: 8, cursor: "pointer", fontFamily: "inherit",
   border: `1px solid ${color}88`, background: `${color}1a`, color, whiteSpace: "nowrap",
 });
+
+// 收起來的說明：標題旁的「!」按鈕，點開才顯示。面板以外層有定位的標題列為基準，所以手機也不會超出畫面
+export function InfoTip({ label = "說明", children }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    // 點外面只關面板，不觸發底下的卡片或按鈕
+    const onOutside = e => { if (!ref.current?.contains(e.target)) { e.preventDefault(); e.stopPropagation(); setOpen(false); } };
+    const onKey = e => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("click", onOutside, true);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("click", onOutside, true); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  return (
+    <span ref={ref} style={{ display: "inline-flex" }}>
+      <button type="button" aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen(!open)}
+        style={{ display: "flex", padding: 4, border: "none", background: "none", color: C.gold, cursor: "pointer" }}>
+        {/* 用圖形畫，不用文字「!」：文字在各系統字體裡的位置不同，會偏一邊 */}
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="9" fill="currentColor" fillOpacity={open ? 0.3 : 0.08} stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.2" />
+          <path d="M10 5.4v5.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="10" cy="14.2" r="1.2" fill="currentColor" />
+        </svg>
+      </button>
+      {open && (
+        <div style={{ position: "absolute", top: "100%", left: 16, right: 16, maxWidth: 620, maxHeight: "min(70vh, calc(100vh - 150px))", overflowY: "auto", zIndex: 5, boxSizing: "border-box",
+          background: C.panel2, border: `1px solid ${C.border2}`, borderRadius: 12, boxShadow: "0 10px 30px #000a",
+          padding: "12px 16px", fontSize: 13, fontWeight: 400, lineHeight: 1.7, color: C.text }}>{children}</div>
+      )}
+    </span>
+  );
+}
 
 // 單選切換器：一組選項連成一條，比一排獨立按鈕好辨認。options: [{ v, label }]
 export function Segmented({ label, options, value, onChange, title }) {

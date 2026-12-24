@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import { existsSync, mkdirSync } from 'fs';
+import { mkdirSync } from 'fs';
 import { fetchDecklogData } from './decklog-scraper.cjs';
 import path from 'path';
 import { randomInt } from 'crypto';
@@ -99,14 +99,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // 字體註冊（@napi-rs/canvas 使用 GlobalFonts，內建 Skia 不依賴系統字體）
-const fontPath = path.join(__dirname, 'fonts', 'NotoSans.ttf');
-console.log('[Font] registering:', fontPath, 'exists:', existsSync(fontPath));
-try {
+// 粗體要用獨立的字檔：這版套件不會從可變字體 NotoSans.ttf 取出粗體
+for (const file of ['NotoSans.ttf', 'NotoSans-Bold.ttf']) {
   // 失敗時不會拋錯，只回傳空值，一定要檢查，否則會默默改用系統替代字體
-  if (!GlobalFonts.registerFromPath(fontPath, 'NotoSans')) throw new Error('not a valid font file');
-  console.log('[Font] registered OK');
-} catch (e) {
-  console.warn('[Font] registerFont failed:', e.message);
+  const ok = GlobalFonts.registerFromPath(path.join(__dirname, 'fonts', file), 'NotoSans');
+  console[ok ? 'log' : 'warn'](`[Font] ${file} ${ok ? 'registered OK' : 'register FAILED'}`);
 }
 
 // 卡圖 CDN（Cloudflare R2）

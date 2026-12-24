@@ -29,7 +29,7 @@ function WelcomeModal({ show, onClose }) {
           display: "flex",
           flexDirection: "column",
           borderRadius: "16px",
-          overflow: "hidden",
+          overflow: "hidden auto",
           background: "#1e1830",
           border: "1px solid #3d3155",
         }}
@@ -48,7 +48,12 @@ function WelcomeModal({ show, onClose }) {
           <h2 style={{ fontSize: "20px", fontWeight: 500, color: "#f0e6ff", margin: "0 0 8px" }}>
             HoloTCG 繁中卡表生成器
           </h2>
-          <p style={{ fontSize: "12px", color: "#a090b8", lineHeight: 1.7, margin: 0 }}>
+          {/* index.html 的簡介在 React 啟動後會被取代，這裡保留一份說明與連結（使用者與搜尋引擎都看得到） */}
+          <p style={{ fontSize: "12px", color: "#c9b8e0", lineHeight: 1.7, margin: "0 0 6px" }}>
+            hololive OFFICIAL CARD GAME（hOCG／ホロカ）的繁體中文查卡與組牌工具
+          </p>
+          <details style={{ fontSize: "12px", color: "#a090b8", lineHeight: 1.7 }}>
+            <summary style={{ cursor: "pointer" }}>使用說明</summary>
             本工具僅供玩家自用與測試，嚴禁用於任何商業用途。<br />
             所生成之卡表不得作為官方比賽用。官方 decklog 請見{" "}
             <a href="https://decklog-en.bushiroad.com/ja/create?c=108"
@@ -56,11 +61,17 @@ function WelcomeModal({ show, onClose }) {
               style={{ color: "#c084fc", textDecoration: "underline" }}>
               此連結
             </a>。
-          </p>
+          </details>
+          <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "4px 16px", marginTop: "10px", fontSize: "12px" }}>
+            {[["規則 Q&A 中文翻譯", "qa/"], ["主推牌組環境排名", "oshi/"]].map(([label, path]) => (
+              <a key={path} href={`${import.meta.env.BASE_URL}${path}`} target="_blank" rel="noopener noreferrer"
+                style={{ color: "#c084fc", textDecoration: "underline" }}>{label}</a>
+            ))}
+          </div>
         </div>
 
         {/* Changelog — 手機上內容過長時改為內部滾動，不撐爆視窗 */}
-        <div style={{ padding: "18px 28px", overflowY: "auto", flex: 1, minHeight: 0 }}>
+        <div style={{ padding: "18px 28px", overflowY: "auto", flex: 1, minHeight: 100 }}>
           <p style={{ fontSize: "11px", fontWeight: 500, color: "#c9b8e0", marginBottom: "10px", letterSpacing: "0.08em", textTransform: "uppercase" }}>
             最近更新
           </p>
