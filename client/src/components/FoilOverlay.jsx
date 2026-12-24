@@ -5,14 +5,12 @@ import React from "react";
 // _S、_S_02、_S_2、_02_S 都是 S；_SR／_SY／_SEC 不是
 export const isFoil = (version) => /^(_\d+)?_S(_\d+)?$/.test((version || "").replace(".png", ""));
 
-// animated：持續掃光（放大檢視用）；badgeBottom：左下角「S」標記離底部的距離；badge={false} 不顯示標記
-export default function FoilOverlay({ version, animated = false, badge = true, badgeBottom = 4 }) {
+// animated：持續掃光（放大檢視用）
+export default function FoilOverlay({ version, animated = false }) {
   if (!isFoil(version)) return null;
   return (
     <div className={`foil${animated ? " foil-animated" : ""}`} aria-hidden="true">
-      <div className="foil-face">
-        {badge && <span className="foil-badge" style={{ bottom: badgeBottom }}>S</span>}
-      </div>
+      <div className="foil-face" />
     </div>
   );
 }

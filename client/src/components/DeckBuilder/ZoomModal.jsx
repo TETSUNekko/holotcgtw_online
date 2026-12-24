@@ -210,7 +210,7 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext, deckCount = 0, onA
                 <img src={imageUrl} alt="原圖"
                   style={{ width: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: "8px" }}
                 />
-                <FoilOverlay version={entry?.version} animated badge={false} />
+                <FoilOverlay version={entry?.version} animated />
               </div>
             </div>
             {primary && showTranslated && (
@@ -245,7 +245,7 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext, deckCount = 0, onA
             <img src={imageUrl} alt="原圖"
               style={{ height: IMG_H, width: "auto", maxWidth: "40vw", objectFit: "contain", borderRadius: "8px" }}
             />
-            <FoilOverlay version={entry?.version} animated badge={false} />
+            <FoilOverlay version={entry?.version} animated />
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", flex: "0 0 auto", maxWidth: "48vw" }}>
             {primary && showTranslated && (

@@ -113,7 +113,7 @@ function CardArea({ filteredCards, onAddCard, onZoom, deckCounts = {} }) {
                   e.currentTarget.style.transform = "scale(1)";
                 }}
               >
-                <CardImage card={card} version={card.version} deferLoad foilBadgeBottom={20} />
+                <CardImage card={card} version={card.version} deferLoad />
                 {/* 牌組中的張數 */}
                 {n > 0 && (
                   <div style={{

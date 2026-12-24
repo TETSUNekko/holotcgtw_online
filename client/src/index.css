@@ -91,11 +91,6 @@ button {
 }
 .foil-animated .foil-face::before { opacity: .26; }
 .foil-animated .foil-face::after { animation: foilSweep 3.6s ease-in-out infinite; }
-.foil-badge {
-  position: absolute; left: 4%; z-index: 1; width: clamp(12px, 16cqw, 22px); aspect-ratio: 1; border-radius: 22%;
-  display: grid; place-items: center; font: 800 clamp(9px, 12cqw, 15px)/1 system-ui, sans-serif; color: #1a1625;
-  background: linear-gradient(135deg, #ffd1e6, #fff3b0 35%, #b8ffe0 65%, #c9d8ff); box-shadow: 0 0 0 1px #fffc, 0 1px 4px #000a;
-}
 @media (prefers-reduced-motion: reduce) {
   .foil-animated .foil-face::after { animation: none; }
   .foil-host:hover .foil-face::after { transition: none; transform: translateX(-160%) rotate(18deg); }
