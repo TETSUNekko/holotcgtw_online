@@ -9,7 +9,7 @@
     "predev": "npm run build:index",
     "prebuild": "npm run build:index",
     "dev": "vite",
-    "build": "vite build && node scripts/build-qa-pages.mjs",
+    "build": "vite build && node scripts/build-qa-pages.mjs && node scripts/build-oshi-pages.mjs",
     "preview": "vite preview",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist",

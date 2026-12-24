@@ -19,7 +19,9 @@ const VERSION_ORDER = [
 
 function walk(dir) {
   const out = [];
-  for (const name of fs.readdirSync(dir)) {
+  // 固定用不分大小寫的順序（等同 Windows）。Linux 會把大寫資料夾排前面，卡片的預設圖會跟著變
+  const names = fs.readdirSync(dir).sort((a, b) => (a.toUpperCase() < b.toUpperCase() ? -1 : 1));
+  for (const name of names) {
     const p = path.join(dir, name);
     const stat = fs.statSync(p);
     if (stat.isDirectory()) {

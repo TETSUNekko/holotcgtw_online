@@ -1,0 +1,89 @@
+# 每天大賽資料更新完成後，重新建置網站並部署到 TETSUNekko/holotcgtw 的 gh-pages（跟 deploy.sh 結果相同）
+# 需要 repo secret「PAGES_DEPLOY_KEY」（設定方式見 MAINTENANCE.md「自動部署」）；沒有設定時會直接略過，不算失敗
+# ⚠️ 啟用後會部署 main 的最新內容：推上 main 的修改，最晚隔天就會上線
+name: 自動部署網站
+
+on:
+  workflow_run:
+    workflows: ["大賽資料更新"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'TETSUNekko/holotcgtw_online' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && contains(fromJSON('["schedule","workflow_dispatch"]'), github.event.workflow_run.event)))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 確認有沒有部署金鑰
+        id: key
+        env:
+          READY: ${{ secrets.PAGES_DEPLOY_KEY != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != "true" ]; then echo "::notice::沒有設定 PAGES_DEPLOY_KEY，略過部署"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ready == 'true'
+        with:
+          ref: main
+          persist-credentials: false
+
+      # 直接取分支內容，不經過 raw.githubusercontent（有 5 分鐘快取，剛更新完會讀到舊資料）
+      - name: 取出大賽資料
+        uses: actions/checkout@v4
+        if: steps.key.outputs.ready == 'true'
+        with:
+          ref: tournament-data
+          path: tournament-data
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.ready == 'true'
+        with:
+          node-version: 22
+
+      - name: 建置
+        if: steps.key.outputs.ready == 'true'
+        working-directory: client
+        env:
+          TOURNAMENT_DATA_DIR: ${{ github.workspace }}/tournament-data
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: 安全檢查（頁數、卡圖數量）
+        if: steps.key.outputs.ready == 'true'
+        working-directory: client
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-dist.mjs
+
+      - name: 推送到 gh-pages
+        if: steps.key.outputs.ready == 'true'
+        working-directory: client/dist
+        env:
+          DEPLOY_KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          (umask 077; printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/pages_deploy_key)
+          # GitHub 公布的主機金鑰（https://api.github.com/meta）
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > ~/.ssh/pages_known_hosts
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/pages_deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/pages_known_hosts -o StrictHostKeyChecking=yes"
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "🚀 Deploy $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M:%S')"
+          git push -f git@github.com:TETSUNekko/holotcgtw.git gh-pages
+
+      - name: 刪除金鑰檔
+        if: always()
+        run: rm -f ~/.ssh/pages_deploy_key

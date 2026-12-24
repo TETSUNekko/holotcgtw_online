@@ -3,23 +3,16 @@ import React, { useEffect, useMemo, useState } from "react";
 import { track } from "../../utils/track";
 import { C, btn, Segmented, rankLabel, rankColor, CardThumb, TierBadge } from "./tourUi";
 import { loadIndex, loadMonth, zhName, cardLabel, cardById, fmtDate } from "./tournamentData";
-import { buildMeta, cardStats, TIER_CORE, TIER_COMMON, TITLE_AVG, TITLE_MIN, isLimited, limitedCups } from "./metaStats";
+import { buildMeta, cardStats, TIER_CORE, TIER_COMMON, TITLE_AVG, TITLE_MIN, META_DEFAULTS, metaNow, monthsBetween, toEntries, isLimited, limitedCups } from "./metaStats";
 
 const PERIODS = [{ v: 30, label: "1 個月" }, { v: 60, label: "2 個月" }, { v: 90, label: "3 個月" }];
 const SIZES = [{ v: 16, label: "16 人以上" }, { v: 32, label: "32 人以上" }];
 const SORTS = [{ v: "share", label: "使用率" }, { v: "title", label: "奪冠率" }];
-const MIN_SAMPLE = 10;
+const MIN_SAMPLE = META_DEFAULTS.minSample;
 const GAME_COLOR = { white: "#e2e8f0", green: "#22c55e", red: "#ef4444", blue: "#3b82f6", purple: "#a855f7", yellow: "#facc15", other: "#6b7280" };
 const COLOR_ZH = { white: "白", green: "綠", red: "紅", blue: "藍", purple: "紫", yellow: "黃", other: "其他" };
 const pct = (x, d = 1) => `${(x * 100).toFixed(d)}%`;
 const colorOf = id => cardById(id)?.color?.[0] || null;
-
-function monthsBetween(fromTs, toTs) {
-  const out = [];
-  const d = new Date(fromTs); d.setUTCDate(1);
-  while (d.getTime() <= toTs) { out.push(d.toISOString().slice(0, 7)); d.setUTCMonth(d.getUTCMonth() + 1); }
-  return out;
-}
 
 // ── 資料僅供參考 ─────────────────────────────────────────
 function Disclaimer() {
@@ -268,8 +261,8 @@ export default function MetaView({ oshi, onOpenOshi, onBack, onOpenDeck, onHome,
   const [env, setEnv] = useState("std"); // "std"＝一般環境、"cup"＝卡墊賽
   const [cupId, setCupId] = useState(null); // 哪一屆卡墊賽，預設最新一屆
   const [sort, setSort] = useState("share");
-  const [days, setDays] = useState(30);
-  const [minPlayers, setMinPlayers] = useState(16);
+  const [days, setDays] = useState(META_DEFAULTS.days);
+  const [minPlayers, setMinPlayers] = useState(META_DEFAULTS.minPlayers);
 
   useEffect(() => { loadIndex().then(setIndex).catch(() => setError(true)); }, []);
 
@@ -277,7 +270,7 @@ export default function MetaView({ oshi, onOpenOshi, onBack, onOpenDeck, onHome,
   const cup = useMemo(() => env === "cup" ? cups.find(c => c.id === cupId) || cups[0] || null : null, [cups, env, cupId]);
 
   // 依期間載入需要的月份牌組
-  const now = useMemo(() => index ? Math.max(Date.now(), ...index.events.slice(0, 1).map(e => new Date(e.date).getTime())) : Date.now(), [index]);
+  const now = useMemo(() => index ? metaNow(index.events) : Date.now(), [index]);
   useEffect(() => {
     if (!index) return;
     setDecks(null);
@@ -287,7 +280,7 @@ export default function MetaView({ oshi, onOpenOshi, onBack, onOpenDeck, onHome,
     return () => { stale = true; };
   }, [index, days, now, cup]);
 
-  const entries = useMemo(() => (index?.events || []).filter(ev => cup ? cup.ids.has(ev.id) : !isLimited(ev)).flatMap(ev => ev.results.flatMap(r => r.members.map(m => ({ ev, rank: r.rank, m })))), [index, cup]);
+  const entries = useMemo(() => toEntries((index?.events || []).filter(ev => cup ? cup.ids.has(ev.id) : !isLimited(ev))), [index, cup]);
   const meta = useMemo(() => decks && buildMeta({ entries, decks, now, minPlayers, minSample: MIN_SAMPLE,
     // 卡墊賽看整屆，沒有「前一期」可比
     days: cup ? (now - cup.from) / 86400000 + 1 : days }), [entries, decks, now, days, minPlayers, cup]);
@@ -331,6 +324,11 @@ export default function MetaView({ oshi, onOpenOshi, onBack, onOpenDeck, onHome,
         {error && <div style={{ padding: 40, textAlign: "center", color: C.sub }}>資料讀取失敗，請稍後再試。</div>}
         {!error && !meta && <div style={{ padding: 40, textAlign: "center", color: C.sub }}>統計中…</div>}
         {meta && !oshi && <Overview meta={meta} onOpen={onOpenOshi} cup={cup} sort={sort} setSort={setSort} />}
+        {meta && !oshi && !cup && (
+          <div style={{ marginTop: 18, fontSize: 12, color: C.sub }}>
+            想分享某位主推的數據，可以用<a href={`${import.meta.env.BASE_URL}oshi/`} target="_blank" rel="noopener noreferrer" style={{ color: C.accent }}>依主推整理的頁面</a>。
+          </div>
+        )}
         {meta && oshi && (arch
           ? <Detail a={arch} decks={decks} rank={rank} onOpenDeck={onOpenDeck} />
           : <div style={{ padding: 40, textAlign: "center", color: C.sub }}>{cup ? cup.label : "這段期間"}沒有 {zhName(oshi)} 的入賞紀錄，可以{cup ? "切換環境" : "把期間拉長"}或降低賽事規模門檻。</div>)}

@@ -182,6 +182,34 @@ Google 搜尋的頭像與網站名稱只看網域首頁，不支援子目錄。�
 - **分享預覽圖**：`client/public/og-image.png`，原稿是 `client/scripts/og-image.html`（檔案開頭有截圖指令）。
 - **匯出牌組圖的網址列**：在 `server.js` 的 `renderDeckImage`，網址取自 `SITE_URL`。字體沒有中文字，只能放英數。
 
+**主推環境靜態頁**（2026-12-24）：`client/scripts/build-oshi-pages.mjs` 產生 `dist/oshi/`（目錄＋每位主推一頁），接在 Q&A 頁之後執行。
+- 兩支腳本共用 `scripts/static-pages.mjs`（模板、讀資料、sitemap），改它會同時影響 Q&A 頁。
+- 數字直接呼叫 `metaStats.js`，條件用 `META_DEFAULTS`（最近 30 天、16 人以上、一般環境），跟環境分析的預設畫面共用，改一處兩邊都會變。
+  靜態頁的數字停在**部署當下**，網站上的是即時計算，部署久了會有差距。
+- 名次用全部主推的排名（同環境分析的單一主推頁）。環境分析總覽的編號會跳過樣本不足的主推，所以後段名次可能差幾名。
+- 門檻：30 天內入賞 10 次以上（`PAGE_MIN`）。**曾經達標的主推會一直保留頁面**，避免被收錄的網址變 404：
+  每次建置都回頭檢查歷史賽事，任何一段 30 天達標過就產頁，不需另存名單。前提是 `index.json` 保留全部歷史賽事，**不要刪舊資料，也不要調高門檻**。
+- 頁面刻意不顯示玩家姓名。牌組資料對不上時（剛更新、快取還沒同步）build 會失敗，過 5 分鐘再試。
+
+**自動部署**（2026-12-24 寫好，設定金鑰後才會生效）：[deploy-site.yml](.github/workflows/deploy-site.yml) 在「大賽資料更新」成功後建置，強制推送到 `holotcgtw` 的 `gh-pages`，也可以手動執行。
+- 金鑰：`holotcgtw` 設定可寫入的 Deploy key（公鑰），本 repo 設定 Actions secret `PAGES_DEPLOY_KEY`（私鑰）。沒有 secret 時會略過，不算失敗。要停用就刪掉 secret 或停用 workflow。
+- ⚠️ 啟用後會部署 main 的最新內容，**推上 main 的前端修改最晚隔天就會上線**，還沒要上線的東西不要推 main。
+- 推送前跑 `client/scripts/check-dist.mjs`，跟線上比較：卡圖少於 99%、Q&A 或主推頁少於 95% 就中止。真的要減少時用 `deploy.sh` 手動部署。
+- 大賽資料直接讀分支內容（`TOURNAMENT_DATA_DIR`），不走 raw.githubusercontent 的 5 分鐘快取。
+- `build-image-index.cjs` 固定用不分大小寫的排序。Linux 原本的順序不同，會讓卡片的預設圖換成別的版本。
+
+## 🛡️ 後端防護（2026-12-24）
+
+- **每 IP 限制**（`server.js` 1.5 節，每 10 分鐘）：save 200、export 100、import 60、og 300、d／load 各 600，超過回 429。
+  IP 只取 `X-Real-IP`，**不要改用 `X-Forwarded-For`，也不要開 `trust proxy`**。log 出現 `[LIMIT] X-Real-IP missing` 代表限制沒有作用。
+- **並行上限**（5.5 節）：產圖 2＋排隊 10、匯入 2＋排隊 6，滿了回 503（log `[BUSY]`）。
+  名額等工作真正結束才釋放，所以裡面的每一步都要有逾時（卡圖用 `fetchImage`，不要直接 `loadImage(網址)`）。
+- **卡片 key 格式**：`KEY_RE` 只接受 `h` 開頭卡號＋`_版本`＋`@資料夾`（英數與底線，資料夾最長 24 字）。
+  新資料夾名稱若有連字號、空白或中文，存代碼和匯出圖會回 400，要同步改 `KEY_RE`。
+- `/load` 對「英數但不是 6 碼」要回 **404**，前端靠它改查 Deck Log，不能改成 400。
+- `POST /save/:code`（可覆寫別人的牌組）與 `/debug/*` 已移除，不要加回來。
+- puppeteer 停在 24：升 26 才能清掉剩下的 npm audit 項目，但要先在 Docker 裡驗證瀏覽器安裝與 Deck Log 匯入。
+
 ## 🚂 Railway 後端部署（2026-11-18 事故紀錄）
 
 **事故**：Railway 試用期約 9/20 到期，之後 push **不會**觸發部署也不會報錯，正式站默默停在 9/20 版，

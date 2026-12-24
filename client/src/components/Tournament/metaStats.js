@@ -17,6 +17,23 @@ export const TITLE_MIN = 30;    // 進前 8 少於這個次數就不顯示奪冠
 
 const DAY = 86400000;
 
+// 「一般環境」的預設條件（MetaView 的初始值與 scripts/build-oshi-pages.mjs 的靜態頁共用，改這裡兩邊會一起變）
+export const META_DEFAULTS = { days: 30, minPlayers: 16, minSample: 10 };
+
+// 統計的「現在」：資料裡有比現在更晚的賽事時以該賽事為準（events 為新→舊）
+export const metaNow = events => Math.max(Date.now(), ...events.slice(0, 1).map(e => new Date(e.date).getTime()));
+
+// 期間涵蓋的月份（"YYYY-MM"），用來決定要讀哪些 decks-YYYY-MM.json
+export function monthsBetween(fromTs, toTs) {
+  const out = [];
+  const d = new Date(fromTs); d.setUTCDate(1);
+  while (d.getTime() <= toTs) { out.push(d.toISOString().slice(0, 7)); d.setUTCMonth(d.getUTCMonth() + 1); }
+  return out;
+}
+
+// 賽事 → buildMeta 用的 entries（每位入賞者一筆）
+export const toEntries = events => events.flatMap(ev => ev.results.flatMap(r => r.members.map(m => ({ ev, rank: r.rank, m }))));
+
 // 限定構築賽（セレクションカップ＝卡墊賽、エントリーカップ）：只能用指定商品的卡，跟一般環境分開統計。
 // 看官方的系列名稱；店家自訂的標題不可靠（有ブルームカップ被取名成セレクションカップ）
 export const isLimited = ev => /セレクションカップ|エントリーカップ/.test(ev.series || ev.title || "");
@@ -59,7 +76,7 @@ export function titleStats(wins, n) {
 }
 
 // entries: [{ ev, rank, m:{ d, o } }]；decks: { code: { o, m, c } }
-export function buildMeta({ entries, decks, now = Date.now(), days = 30, minPlayers = 16, minSample = 10 }) {
+export function buildMeta({ entries, decks, now = Date.now(), days = META_DEFAULTS.days, minPlayers = META_DEFAULTS.minPlayers, minSample = META_DEFAULTS.minSample }) {
   const since = now - days * DAY;
   const prevSince = since - days * DAY;
   const t = e => new Date(e.ev.date).getTime();
@@ -72,7 +89,7 @@ export function buildMeta({ entries, decks, now = Date.now(), days = 30, minPlay
     for (const e of list) m.set(e.m.o, (m.get(e.m.o) || 0) + 1);
     return m;
   };
-  const curShare = share(cur), prevShare = share(prev);
+  const prevShare = share(prev);
 
   const okEv = new Map();
   const eligible = ev => {
