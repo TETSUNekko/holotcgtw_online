@@ -878,6 +878,13 @@ name / tags / hp / searchKeywords 實際上不會被顯示**——它們只提�
 ### 換掉同檔名的卡圖或翻譯圖
 瀏覽器會永久快取卡圖。檔名不變只換內容時，把路徑加進 [sw.js](client/public/sw.js) 的 `REPLACED`，否則看過的人一直看到舊圖。卡圖還要一併更新 R2。
 
+### 列印代牌（2026-12-30）
+[ProxyPrintModal.jsx](client/src/components/DeckBuilder/ProxyPrintModal.jsx) 選張數，[proxyPdf.js](client/src/utils/proxyPdf.js) 在瀏覽器裡產生 PDF，不經過後端，也沒有另外裝套件。
+- 版面：A4 直式 3×3，卡片 63×88 mm 緊貼排列，左右邊界 10.5 mm、上下 16.5 mm。四周黑線是裁切標示，卡片外框另有淡灰細線。
+- 頁首有 50 mm 比例尺，用來檢查列印有沒有被縮放。PDF 內建字型只能放英數，要放中文得嵌入字型。
+- 頁尾的 PROXY／非賣品聲明不要拿掉。官方對直接使用卡圖沒有明文許可，這個功能**不可以收費或跟贊助綁在一起**。
+- 改版面後要用 PDF 工具量圖片尺寸，不能只看畫面。
+
 ### Deck Log 對照模式（2026-12-30）
 [DeckLogHelper.jsx](client/src/components/DeckBuilder/DeckLogHelper.jsx)：把牌組列成清單，讓使用者在官方 Deck Log 逐張輸入並打勾。進度存在 `localStorage` 的 `holotcg.decklogDone`，換牌組就重新開始。
 **不要做自動建立代碼**：Deck Log 使用規範（2026-11-24 修訂）禁止用工具、機器人自動操作。

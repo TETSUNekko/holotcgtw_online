@@ -3,7 +3,7 @@ import { parseKey } from "../../utils/imageIndex";
 import { seriesLabel } from "../seriesList";
 import FoilOverlay from "../FoilOverlay";
 import MobileCardStage from "./MobileCardStage";
-import { Plus, Minus } from "lucide-react";
+import { Plus, Minus, Copy, Check } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 
 // deckCount／onAdd／onRemove：組牌頁才傳，顯示「－ 牌組中 N 張 ＋」；規則 Q&A 等頁面不傳就不顯示。
@@ -12,6 +12,16 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext, deckCount = 0, onA
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [showTranslated, setShowTranslated] = useState(true);
   const [downloading, setDownloading] = useState(false);
+  const [copied, setCopied] = useState(""); // 剛複製的文字，1.5 秒後清掉
+  const copyTimer = useRef(null);
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+  const copy = async (e, value) => {
+    e.stopPropagation();
+    try { await navigator.clipboard.writeText(value); } catch { window.prompt("無法自動複製，請手動複製", value); return; }
+    setCopied(value);
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(""), 1500);
+  };
 
   useEffect(() => {
     const handler = () => setIsMobile(window.innerWidth < 768);
@@ -152,13 +162,22 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext, deckCount = 0, onA
     </div>
   );
 
-  // 卡號＋收錄彈數
+  // 卡號與卡名：點了就複製
+  const copyBtn = (value, label, style) => (
+    <button type="button" className="zoom-copy" style={style} onClick={e => copy(e, value)} title={`複製${label}`} aria-label={`複製${label} ${value}`}>
+      <span>{value}</span>{copied === value ? <Check size={13} strokeWidth={3} color="#5dbf94" /> : <Copy size={12} />}
+    </button>
+  );
+
+  // 卡號＋卡名＋收錄彈數
   const info = (mobile) => cardId && (
     <div style={{ textAlign: mobile ? "left" : "center", lineHeight: 1.45, minWidth: 0 }}>
-      <div style={{ color: "#f0e6ff", fontWeight: 700, fontSize: mobile ? "14px" : "16px" }}>
-        {cardId}{version && <span style={{ marginLeft: 6, fontSize: mobile ? "11px" : "12px", padding: "1px 7px", borderRadius: 10, background: "#3d2d55", color: "#d8c4f5", fontWeight: 600 }}>{version}</span>}
+      <div style={{ color: "#f0e6ff", fontWeight: 700, fontSize: mobile ? "14px" : "16px", display: "flex", alignItems: "center", justifyContent: mobile ? "flex-start" : "center", gap: 6 }}>
+        {copyBtn(cardId, "卡號", { flex: "0 0 auto" })}
+        {version && <span style={{ flex: "0 0 auto", fontSize: mobile ? "11px" : "12px", padding: "1px 7px", borderRadius: 10, background: "#3d2d55", color: "#d8c4f5", fontWeight: 600 }}>{version}</span>}
+        {card.name && copyBtn(card.name, "卡名", { minWidth: 0 })}
       </div>
-      {setName && (
+      {copied ? <div role="status" style={{ color: "#5dbf94", fontSize: mobile ? "11.5px" : "13px" }}>已複製：{copied}</div> : setName && (
         <div style={{ color: "#b8a6d0", fontSize: mobile ? "11.5px" : "13px",
           ...(mobile ? { overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" } : {}) }}>
           📦 {setName}

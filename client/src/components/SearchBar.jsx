@@ -82,7 +82,7 @@ function SearchBar({
   onExportImage, exporting,
   onExportCode, onImportCode, onClearDeck,
   allTags,
-  loading, deckCount, onDrawHand, onOdds, onMyDecks, onDeckLog, onTournament, onMeta, onRules,
+  loading, deckCount, onDrawHand, onOdds, onMyDecks, onDeckLog, onProxy, onTournament, onMeta, onRules,
   mobile = false, // 手機版：篩選收進面板、導覽與連結收進 ☰ 選單
   showMeta = true, // 版權／意見回饋／翻譯圖：桌機版已移到左側選單，只有手機版顯示
 }) {
@@ -232,6 +232,7 @@ ${link}`));
           </button>
           <button style={{ ...BTN, borderColor: "#1e4a7a", color: "#5ba3e0", background: "#162033" }} onClick={handleCopyCode}>🔗 分享代碼</button>
           <button style={{ ...BTN, borderColor: "#1e4a7a", color: "#5ba3e0", background: "#162033" }} onClick={() => { track('decklog_helper'); onDeckLog(); }}>📋 Deck Log 對照</button>
+          <button style={{ ...BTN, borderColor: "#2d6e50", color: "#5dbf94", background: "#1a3028" }} onClick={() => { track('proxy_print'); onProxy(); }}>🖨 列印代牌</button>
   </>);
 
   const codeInput = (<>

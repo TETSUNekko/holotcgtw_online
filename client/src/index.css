@@ -215,3 +215,18 @@ button {
 .trans-bar span { writing-mode: vertical-rl; font-size: 12px; font-weight: 600; letter-spacing: 3px; margin-top: 3px; }
 .trans-bar i { flex: 1 1 0; width: 3px; max-height: 64px; border-radius: 2px; background: rgba(246,214,170,.5); }
 @media (prefers-reduced-motion: reduce) { .trans-panel, .trans-clip { transition: none; } }
+
+/* 卡片詳細資訊：點卡號、卡名複製 */
+.zoom-copy { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin: -3px 0 2px; padding: 4px 7px; border: 0; border-radius: 8px; background: rgba(255,255,255,.09); color: inherit; font: inherit; cursor: pointer; }
+.zoom-copy:hover { background: rgba(255,255,255,.18); }
+.zoom-copy span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zoom-copy svg { flex: 0 0 auto; opacity: .75; }
+
+/* 列印代牌（ProxyPrintModal.jsx），其餘沿用 .dlh-* */
+.dlh-list h3 .px-all { padding: 2px 10px; border: 1px solid #3d3155; border-radius: 10px; background: #2a2240; color: #c9b8e0; font-size: 11px; font-weight: 400; }
+.px-step { flex-shrink: 0; display: flex; align-items: center; }
+.dlh-row .px-step button { width: 36px; height: 36px; padding: 0; border-radius: 10px; font-size: 17px; line-height: 1; }
+.dlh-row .px-step button:disabled { opacity: .35; }
+.px-step span { width: 34px; text-align: center; font-size: 16px; font-weight: 700; color: #f0e6ff; }
+.px-go { margin-top: 12px; padding: 12px; border: 0; border-radius: 14px; background: #7c3aed; color: #fff; font-size: 15px; font-weight: 700; }
+.px-go:disabled { opacity: .5; cursor: default; }

@@ -16,6 +16,7 @@ import { toKeys, loadCurrent, saveCurrent } from "../../utils/deckStorage";
 import DrawHandModal from "./DrawHandModal";
 import OddsModal from "./OddsModal";
 import DeckLogHelper from "./DeckLogHelper";
+import ProxyPrintModal from "./ProxyPrintModal";
 import MyDecksModal from "./MyDecksModal";
 import SideNav, { SIDENAV_WIDTH } from "../SideNav";
 const TournamentView = lazy(() => import("../Tournament/TournamentView"));
@@ -42,6 +43,7 @@ function DeckBuilder() {
   const [showDrawHand, setShowDrawHand] = useState(false);
   const [showOdds, setShowOdds] = useState(false);
   const [showDeckLog, setShowDeckLog] = useState(false);
+  const [showProxy, setShowProxy] = useState(false);
   const [showMyDecks, setShowMyDecks] = useState(false);
 
   // 大賽牌組頁：用 hash 當路由（#tournament、#tournament/牌組代碼），可分享、上一頁可返回
@@ -462,6 +464,7 @@ function DeckBuilder() {
         onDrawHand={() => setShowDrawHand(true)}
         onOdds={() => setShowOdds(true)}
         onDeckLog={() => setShowDeckLog(true)}
+        onProxy={() => setShowProxy(true)}
         onMyDecks={() => setShowMyDecks(true)}
         onTournament={isMobile ? () => goPage("tournament") : undefined}
         onMeta={isMobile ? () => goPage("meta") : undefined}
@@ -557,6 +560,10 @@ function DeckBuilder() {
           onClose={() => setShowDrawHand(false)}
           onZoom={handleZoom}
         />
+      )}
+
+      {showProxy && (
+        <ProxyPrintModal oshiCards={oshiCards} deckCards={deckCards} energyCards={energyCards} onClose={() => setShowProxy(false)} />
       )}
 
       {showDeckLog && (
