@@ -2,6 +2,7 @@
 import { parseKey } from "../../utils/imageIndex";
 import { seriesLabel } from "../seriesList";
 import FoilOverlay from "../FoilOverlay";
+import MobileCardStage from "./MobileCardStage";
 import { Plus, Minus } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 
@@ -192,7 +193,7 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext, deckCount = 0, onA
       onClick={onClose}
     >
       {isMobile ? (
-        /* ── 手機版：上方卡號／彈數、中間左原圖右翻譯圖、下方 ← 按鈕 → ── */
+        /* ── 手機版：上方卡號／彈數、中間卡圖＋可收起的翻譯圖、下方 ← 按鈕 → ── */
         <div
           style={{
             display: "flex", flexDirection: "column",
@@ -204,26 +205,10 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext, deckCount = 0, onA
           <div style={{ minHeight: 40, paddingRight: 52, display: "flex", alignItems: "center" }}>
             {info(true)}
           </div>
-          <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "row", alignItems: "center", gap: "8px" }}>
-            <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", maxHeight: "100%" }}>
-              <div style={{ position: "relative", width: "100%", display: "flex" }}>
-                <img src={imageUrl} alt="原圖"
-                  style={{ width: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: "8px" }}
-                />
-                <FoilOverlay version={entry?.version} animated />
-              </div>
-            </div>
-            {primary && showTranslated && (
-              <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", maxHeight: "100%" }}>
-                <img src={primary} alt="翻譯圖" onClick={e => e.stopPropagation()}
-                  style={{ width: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: "8px" }}
-                  onError={handleError}
-                />
-              </div>
-            )}
-          </div>
-          {onAdd && <div style={{ paddingTop: 10 }}>{deckBar(true)}</div>}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, paddingTop: 10 }}>
+          <MobileCardStage imageUrl={imageUrl} version={entry?.version}
+            transUrl={showTranslated ? primary : null} onTransError={handleError} />
+          {onAdd && <div style={{ paddingTop: 10, position: "relative", zIndex: 1 /* 在翻譯圖的陰影上面 */ }}>{deckBar(true)}</div>}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, paddingTop: 10, position: "relative", zIndex: 1 }}>
             {navBtn(onPrev, "←")}
             {buttons(true)}
             {navBtn(onNext, "→")}
@@ -249,7 +234,7 @@ function ZoomModal({ card, imageUrl, onClose, onPrev, onNext, deckCount = 0, onA
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", flex: "0 0 auto", maxWidth: "48vw" }}>
             {primary && showTranslated && (
-              <img src={primary} alt="翻譯圖"
+              <img key={primary} src={primary} alt="翻譯圖"
                 style={{ height: IMG_H, width: "auto", maxWidth: "48vw", objectFit: "contain", borderRadius: "8px" }}
                 onError={handleError}
               />

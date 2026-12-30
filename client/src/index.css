@@ -195,3 +195,23 @@ button {
 .dlh-foot button:disabled { opacity: .4; }
 /* 按鈕較窄的尺寸字縮一級，FLOW GLOW 才放得下 */
 @media (max-width: 380px), (min-width: 1024px) and (max-width: 1120px) { .flt-options .flt { font-size: 12px; } }
+
+/* 手機版卡片詳細資訊：疊在卡圖右下、可左右收放的翻譯圖（MobileCardStage.jsx）。長條配色取自翻譯圖的外框 */
+.trans-clip { transition: clip-path .28s cubic-bezier(.22,.8,.3,1); }
+.trans-panel {
+  position: absolute; right: 0; display: flex; border-radius: 14px 11px 11px 14px;
+  background: linear-gradient(160deg, #6f6255, #3d352e);
+  /* 亮邊＋貼近的深影＋擴散的遠影：看起來浮在卡圖上方 */
+  box-shadow: 0 0 0 1px rgba(255,236,205,.6), 0 3px 6px rgba(0,0,0,.45), 0 12px 30px 4px rgba(0,0,0,.7);
+  transition: transform .28s cubic-bezier(.22,.8,.3,1);
+}
+.trans-bar {
+  flex: 0 0 auto; padding: 14px 0; border: 0; color: #fdf0dd; background: transparent; cursor: grab;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.trans-bar:active { cursor: grabbing; }
+.trans-bar:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.trans-bar span { writing-mode: vertical-rl; font-size: 12px; font-weight: 600; letter-spacing: 3px; margin-top: 3px; }
+.trans-bar i { flex: 1 1 0; width: 3px; max-height: 64px; border-radius: 2px; background: rgba(246,214,170,.5); }
+@media (prefers-reduced-motion: reduce) { .trans-panel, .trans-clip { transition: none; } }

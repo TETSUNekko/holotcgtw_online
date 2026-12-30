@@ -143,7 +143,9 @@ cd client && VITE_TOURNAMENT_BASE=http://localhost:5180/ npx vite
   - `SERIES_LIST` 已從 SearchBar 搬到這個檔案，**新彈要加在 seriesList.js**。
 - ZoomModal 手機版排版：
   - 上方：卡號／彈數。
-  - 中間：原圖＋翻譯圖。
+  - 中間（2026-12-30 改版，[MobileCardStage.jsx](client/src/components/DeckBuilder/MobileCardStage.jsx)）：卡圖依螢幕放到最大，翻譯圖疊在右下，左側長條拖曳或點一下可收放。
+    卡圖大小只看螢幕，跟有沒有翻譯圖無關；收放狀態在翻卡時保留，重新點開卡片時恢復打開。手機橫放時改成並排，沒有長條。
+    **翻譯圖是譯者的設計，要完整照原樣顯示**：不裁切、不改色、不遮住來源標示。要美化就做在外框（`index.css` 的 `.trans-panel`：細框、亮邊、陰影）。
   - 下方：← 下載／露天／蝦皮 →。左右箭頭不再壓在卡圖上。桌機版維持兩側箭頭。
 - 順便修掉 ZoomModal 在 early return 之後才呼叫 `useState` 的 hook 順序問題。
 
