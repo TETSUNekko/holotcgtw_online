@@ -123,3 +123,75 @@ button {
   .meta-filters .seg-track { flex: 1; }
   .seg-track button { padding: 7px 8px; }
 }
+
+/* 篩選面板（FilterPanel.jsx）與搜尋列的快速篩選 */
+.flt { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; border: 1px solid #3d3155; background: #2a2240; color: #c9b8e0; font-size: 13px; line-height: 1.35; white-space: nowrap; }
+.flt:hover { border-color: #7c5ba6; }
+.flt[aria-pressed="true"] { border-color: #c084fc; background: #5b3a8c; color: #fff; }
+.flt-quick { display: inline-flex; gap: 4px; }
+.flt-quick .flt { border-radius: 20px; padding: 5px 10px; }
+.flt-panel { position: absolute; top: 100%; left: 12px; right: 12px; max-width: 1240px; z-index: 60; background: #1e1830; border: 1px solid #4a3a68; border-radius: 0 0 14px 14px; box-shadow: 0 20px 44px #000b; display: flex; flex-direction: column; max-height: calc(100vh - 56px); }
+.flt-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 24px; padding: 12px 18px 4px; overflow-y: auto; min-height: 0; }
+.flt-group { margin-bottom: 9px; }
+.flt-title { font-size: 12px; color: #a99bc0; margin-bottom: 4px; }
+.flt-options { display: grid; gap: 5px; }
+.flt-options .flt { justify-content: center; min-width: 0; padding-inline: 2px; }
+.flt-options .flt-wide { grid-column: span 2; }
+/* 編號等寬排成格子，比較好找 */
+.flt-series .flt-options { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); }
+.flt-hint { font-size: 12px; color: #a99bc0; margin: 0 0 6px; min-height: 18px; }
+.flt-all { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #e9d5ff; margin-bottom: 10px; cursor: pointer; }
+.flt-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 10px 18px; border-top: 1px solid #2d2440; }
+.flt-foot button { border-radius: 20px; padding: 8px 20px; font-size: 14px; border: 1px solid #3d3155; background: none; color: #c9b8e0; }
+.flt-foot button:disabled { opacity: .4; cursor: default; }
+.flt-foot .flt-done { background: #7c3aed; border-color: #7c3aed; color: #fff; font-weight: 600; }
+.flt-active { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 8px; background: #1e1830; border-bottom: 1px solid #2d2440; }
+.flt-active button { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 14px; border: 1px solid #6b3fa0; background: #3d2d55; color: #e9d5ff; font-size: 12px; }
+.flt-active button.flt-reset { background: none; border-color: transparent; color: #a99bc0; text-decoration: underline; }
+.flt-mobile { position: fixed; inset: 0; max-width: none; max-height: none; border: 0; border-radius: 0; z-index: 99998; }
+.flt-mobile .flt-body { display: block; flex: 1; padding: 10px 14px 0; }
+.flt-mobile .flt { padding-block: 6px; }
+.flt-mobile .flt-foot { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+.flt-mobile .flt-done { flex: 1; }
+.flt-tabs { display: flex; border-bottom: 1px solid #2d2440; }
+.flt-tabs button { flex: 1; padding: 11px 4px; font-size: 15px; background: none; border: 0; border-bottom: 2px solid transparent; color: #a99bc0; }
+.flt-tabs button[aria-pressed="true"] { color: #fff; border-color: #c084fc; font-weight: 600; }
+.flt-tabs b { margin-left: 5px; padding: 0 6px; border-radius: 10px; background: #c084fc; color: #1e1830; font-size: 11px; }
+.flt-tabs .flt-x { flex: 0 0 50px; font-size: 17px; }
+.flt-panel:focus { outline: none; }
+.flt:focus-visible, .flt-panel button:focus-visible, .flt-active button:focus-visible { outline: 2px solid #e9d5ff; outline-offset: 1px; }
+
+/* Deck Log 對照清單（DeckLogHelper.jsx） */
+.dlh-back { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.75); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.dlh { width: 100%; max-width: 540px; max-height: 88vh; display: flex; flex-direction: column; background: #1e1830; border: 1px solid #3d3155; border-radius: 16px; padding: 16px 18px; color: #c9b8e0; font-size: 13px; }
+.dlh-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.dlh-head b { font-size: 15px; color: #c084fc; }
+.dlh-head span { color: #5dbf94; }
+.dlh-head button { margin-left: auto; padding: 4px 8px; background: none; border: 0; color: #9b8ab0; font-size: 17px; }
+.dlh-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.dlh-links a { padding: 6px 14px; border-radius: 16px; border: 1px solid #1e4a7a; background: #162033; color: #7cb8f0; }
+.dlh-tip { margin: 0 0 8px; font-size: 12px; line-height: 1.7; color: #a99bc0; }
+.dlh-tip summary { cursor: pointer; }
+.dlh-list { flex: 1; min-height: 0; overflow-y: auto; }
+.dlh-list h3 { display: flex; align-items: baseline; gap: 8px; margin: 8px 0 4px; font-size: 13px; color: #e9d5ff; }
+.dlh-list h3 small { font-weight: 400; color: #8b7aa0; }
+.dlh-list h3 span { margin-left: auto; font-weight: 400; font-size: 12px; }
+.dlh-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin-bottom: 4px; border-radius: 10px; border: 1px solid #2d2440; background: #231d33; }
+.dlh-row[data-done="true"] img, .dlh-row[data-done="true"] .dlh-info, .dlh-row[data-done="true"] .dlh-n { opacity: .45; }
+.dlh-row[data-last="true"] { border-color: #5dbf94; }
+.dlh-row[data-last="true"] img, .dlh-row[data-last="true"] .dlh-info, .dlh-row[data-last="true"] .dlh-n { opacity: 1; }
+.dlh-row input { width: 18px; height: 18px; flex-shrink: 0; accent-color: #7c3aed; }
+.dlh-row img { width: 34px; aspect-ratio: 400 / 559; border-radius: 3px; flex-shrink: 0; }
+.dlh-info { flex: 1; min-width: 0; }
+.dlh-info > div:first-child { white-space: nowrap; }
+.dlh-info b { font-size: 14px; color: #f0e6ff; }
+.dlh-info i { margin-left: 8px; font-style: normal; font-size: 12px; color: #f4c842; }
+.dlh-name { font-size: 12px; color: #a99bc0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dlh-warn { font-size: 12px; color: #f4c842; }
+.dlh-n { font-size: 17px; font-weight: 700; color: #f0e6ff; }
+.dlh-row button { flex-shrink: 0; padding: 7px 12px; border-radius: 14px; border: 1px solid #6b3fa0; background: #2d1e40; color: #c084fc; font-size: 12px; }
+.dlh-foot { padding-top: 8px; text-align: right; }
+.dlh-foot button { background: none; border: 0; color: #a99bc0; font-size: 12px; text-decoration: underline; }
+.dlh-foot button:disabled { opacity: .4; }
+/* 按鈕較窄的尺寸字縮一級，FLOW GLOW 才放得下 */
+@media (max-width: 380px), (min-width: 1024px) and (max-width: 1120px) { .flt-options .flt { font-size: 12px; } }

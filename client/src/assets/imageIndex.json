@@ -2666,6 +2666,7 @@
     "hBP01-070_P@hPR": "hPR/hBP01-070_P.webp",
     "hBP01-070_P_01@hPR": "hPR/hBP01-070_P_01.webp",
     "hBP01-070_P_02@hPR": "hPR/hBP01-070_P_02.webp",
+    "hBP01-070_P_03@hPR": "hPR/hBP01-070_P_03.webp",
     "hBP01-072_P@hPR": "hPR/hBP01-072_P.webp",
     "hBP01-074_P@hPR": "hPR/hBP01-074_P.webp",
     "hBP01-075_P@hPR": "hPR/hBP01-075_P.webp",
@@ -4304,7 +4305,8 @@
       "_P",
       "_P_02",
       "_SR_02",
-      "_P_01"
+      "_P_01",
+      "_P_03"
     ],
     "hBP01-071": [
       "_RR",

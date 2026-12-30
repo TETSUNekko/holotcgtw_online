@@ -2,6 +2,7 @@
 import React, { useState, useRef, useMemo, useCallback, useEffect, lazy, Suspense } from "react";
 import { cardSets, allTags } from "../cardsConfig";
 import { byKey, webpUrlFromKey, parseKey } from "../../utils/imageIndex";
+import { HIDDEN_KEYS, DISTINCT_KEYS } from "../../utils/cardExceptions";
 import SearchBar from "../SearchBar";
 import CardArea from "./CardArea";
 import DeckArea from "./DeckArea";
@@ -10,22 +11,19 @@ import FloatingDeckButton from "./FloatingDeckButton";
 import WelcomeModal from "./WelcomeModal";
 import { sortDeckByType } from "../../utils/sort";
 import { API_BASE, BUSY_MESSAGE, httpFailure, saveDeck, importDecklog, loadDeck } from "../../utils/api";
+import { EMPTY_FILTERS, readFilters, writeFilters, toggleFilter, cardMatcher } from "../../utils/cardFilter";
 import { toKeys, loadCurrent, saveCurrent } from "../../utils/deckStorage";
 import DrawHandModal from "./DrawHandModal";
 import OddsModal from "./OddsModal";
+import DeckLogHelper from "./DeckLogHelper";
 import MyDecksModal from "./MyDecksModal";
 import SideNav, { SIDENAV_WIDTH } from "../SideNav";
 const TournamentView = lazy(() => import("../Tournament/TournamentView"));
 const MetaView = lazy(() => import("../Tournament/MetaView"));
 const RulesView = lazy(() => import("../Tournament/RulesView"));
 
-// 篩選條件 ↔ 網址參數：可分享、重整不掉、搜尋引擎可收錄
+// 篩選條件 ↔ 網址參數：可分享、重整不掉、搜尋引擎可收錄（格式見 utils/cardFilter.js）
 // ponytail: 用 replaceState 不用 pushState —— 每次打字都推一筆歷史會讓上一頁按不完
-const FILTER_DEFAULTS = {
-  q: "", type: "全部", color: "全部顏色", grade: "全部階級", series: "全部彈數",
-  sub: "全部", ver: "全部版本", effect: "全部效果", tag: "全部標籤",
-};
-const urlParam = (k) => new URLSearchParams(window.location.search).get(k) ?? FILTER_DEFAULTS[k];
 
 function DeckBuilder() {
   // ── 狀態 ────────────────────────────────────────────────
@@ -34,15 +32,8 @@ function DeckBuilder() {
   const [oshiCards, setOshiCards] = useState([]);
   const [deckCards, setDeckCards] = useState([]);
   const [energyCards, setEnergyCards] = useState([]);
-  const [searchTerm, setSearchTerm] = useState(() => urlParam("q"));
-  const [filterType, setFilterType] = useState(() => urlParam("type"));
-  const [filterColor, setFilterColor] = useState(() => urlParam("color"));
-  const [filterGrade, setFilterGrade] = useState(() => urlParam("grade"));
-  const [filterSeries, setFilterSeries] = useState(() => urlParam("series"));
-  const [supportSubtype, setSupportSubtype] = useState(() => urlParam("sub"));
-  const [filterVersion, setFilterVersion] = useState(() => urlParam("ver"));
-  const [filterEffect, setFilterEffect] = useState(() => urlParam("effect"));
-  const [selectedTag, setSelectedTag] = useState(() => urlParam("tag"));
+  const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
+  const [filters, setFilters] = useState(() => readFilters(window.location.search));
   const [shareCode, setShareCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
@@ -50,6 +41,7 @@ function DeckBuilder() {
   const [exporting, setExporting] = useState(false);
   const [showDrawHand, setShowDrawHand] = useState(false);
   const [showOdds, setShowOdds] = useState(false);
+  const [showDeckLog, setShowDeckLog] = useState(false);
   const [showMyDecks, setShowMyDecks] = useState(false);
 
   // 大賽牌組頁：用 hash 當路由（#tournament、#tournament/牌組代碼），可分享、上一頁可返回
@@ -97,16 +89,13 @@ function DeckBuilder() {
 
   // 篩選條件變動時寫回網址（等於預設值的就不寫，網址保持乾淨）
   useEffect(() => {
-    const cur = { q: searchTerm, type: filterType, color: filterColor, grade: filterGrade,
-      series: filterSeries, sub: supportSubtype, ver: filterVersion, effect: filterEffect, tag: selectedTag };
     const sp = new URLSearchParams(window.location.search);
-    for (const [k, v] of Object.entries(cur)) {
-      if (v === FILTER_DEFAULTS[k]) sp.delete(k); else sp.set(k, v);
-    }
+    if (searchTerm) sp.set("q", searchTerm); else sp.delete("q");
+    writeFilters(sp, filters);
     const qs = sp.toString();
     // 保留 #tournament 等 hash，不然切換篩選會把大賽頁的網址洗掉
     window.history.replaceState(null, "", (qs ? `?${qs}` : window.location.pathname) + window.location.hash);
-  }, [searchTerm, filterType, filterColor, filterGrade, filterSeries, supportSubtype, filterVersion, filterEffect, selectedTag]);
+  }, [searchTerm, filters]);
 
   // ── 卡片資料（memoized，不隨 state 重算）────────────────
   const allCards = useMemo(() => {
@@ -140,8 +129,9 @@ function DeckBuilder() {
       if (!prev || newTagCount > prevTagCount) baseCardMap.set(c.id, c);
     });
 
-    return Object.entries(byKey)
-      .map(([key]) => {
+    return Object.keys(byKey)
+      .filter(key => !HIDDEN_KEYS.has(key))
+      .map(key => {
         const [idVer, folder] = key.split("@");
         const match = idVer.match(/^(h[A-Za-z]+[0-9]*-\d{3})(.*)$/);
         if (!match) return null;
@@ -163,31 +153,16 @@ function DeckBuilder() {
   // ── 過濾（memoized，只在篩選條件變動時重算）─────────────
   const filteredCards = useMemo(() => {
     const seen = new Set();
-    const q = searchTerm.toLowerCase(); // 迴圈外算一次，別在 2000+ 筆裡重算
+    const match = cardMatcher(filters, searchTerm);
     return indexedCards.filter((card) => {
-      const isEnergy = card.folder === "energy" || card.type === "Energy";
-      const matchType =
-        filterType === "全部" ||
-        card.type === filterType ||
-        (filterType === "Energy" && isEnergy);
-      const matchSearch =
-        (card.id + (card.version || '')).toLowerCase().includes(q) ||
-        (card.name && card.name.toLowerCase().includes(q)) ||
-        (card.searchKeywords && card.searchKeywords.some(k => k.toLowerCase().includes(q)));
-      const matchColor = filterColor === "全部顏色" || (Array.isArray(card.color) && card.color.includes(filterColor));
-      const matchGrade = filterGrade === "全部階級" || card.grade === filterGrade;
-      const matchSubtype = supportSubtype === "全部" || (Array.isArray(card.searchKeywords) && card.searchKeywords.includes(supportSubtype));
-      const matchTag = !selectedTag || selectedTag === "全部標籤" || (Array.isArray(card.tags) && card.tags.includes(selectedTag));
-      const matchSeries = filterSeries === "全部彈數" || card.folder === filterSeries;
-      const matchVersion = filterVersion === "全部版本" || card.version === filterVersion;
-      const matchEffect = filterEffect === "全部效果" || card.effectType === filterEffect;
-      if (!(matchType && matchSearch && matchColor && matchGrade && matchSubtype && matchTag && matchSeries && matchVersion && matchEffect)) return false;
+      if (!match(card)) return false;
+      if (DISTINCT_KEYS.has(card.key)) return true;
       const k = `${card.id}|${card.version}`;
       if (seen.has(k)) return false;
       seen.add(k);
       return true;
     });
-  }, [indexedCards, searchTerm, filterType, filterColor, filterGrade, filterSeries, filterVersion, filterEffect, supportSubtype, selectedTag]);
+  }, [indexedCards, searchTerm, filters]);
 
   // ── 加入卡片 ─────────────────────────────────────────────
   const handleAddCard = useCallback((card, version) => {
@@ -469,15 +444,11 @@ function DeckBuilder() {
       {/* 搜尋列 */}
       <SearchBar
         searchTerm={searchTerm} setSearchTerm={setSearchTerm}
-        filterType={filterType} setFilterType={setFilterType}
-        filterColor={filterColor} setFilterColor={setFilterColor}
-        filterGrade={filterGrade} setFilterGrade={setFilterGrade}
-        filterSeries={filterSeries} setFilterSeries={setFilterSeries}
-        supportSubtype={supportSubtype} setSupportSubtype={setSupportSubtype}
+        filters={filters} resultCount={filteredCards.length}
+        onToggleFilter={(k, v) => setFilters(f => toggleFilter(f, k, v))}
+        onTagAll={v => setFilters(f => ({ ...f, tagAll: v }))}
+        onClearFilters={() => setFilters(EMPTY_FILTERS)}
         shareCode={shareCode} setShareCode={setShareCode}
-        filterVersion={filterVersion} setFilterVersion={setFilterVersion}
-        filterEffect={filterEffect} setFilterEffect={setFilterEffect}
-        selectedTag={selectedTag} setSelectedTag={setSelectedTag}
         allTags={allTags} loading={loading}
         onExportImage={handleExportImage} exporting={exporting}
         onExportCode={handleExportCode}
@@ -490,6 +461,7 @@ function DeckBuilder() {
         deckCount={deckCards.length}
         onDrawHand={() => setShowDrawHand(true)}
         onOdds={() => setShowOdds(true)}
+        onDeckLog={() => setShowDeckLog(true)}
         onMyDecks={() => setShowMyDecks(true)}
         onTournament={isMobile ? () => goPage("tournament") : undefined}
         onMeta={isMobile ? () => goPage("meta") : undefined}
@@ -504,8 +476,6 @@ function DeckBuilder() {
         <div style={{ width: isMobile ? "100%" : `${cardPanelWidth}%`, overflow: "hidden", display: "flex", flexDirection: "column" }}>
           <CardArea
             filteredCards={filteredCards}
-            filterSeries={filterSeries}
-            filterVersion={filterVersion}
             onAddCard={handleAddCard}
             onZoom={handleZoom}
             deckCounts={deckCounts}
@@ -589,6 +559,9 @@ function DeckBuilder() {
         />
       )}
 
+      {showDeckLog && (
+        <DeckLogHelper oshiCards={oshiCards} deckCards={deckCards} energyCards={energyCards} onClose={() => setShowDeckLog(false)} />
+      )}
       {showOdds && (
         <OddsModal deckCards={deckCards} onClose={() => setShowOdds(false)} />
       )}

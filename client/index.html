@@ -38,6 +38,10 @@
         "author": { "@type": "Person", "name": "TETSUNekko" }
       }
     </script>
+    <!-- 網域首頁會轉址到這裡，Google 的網站名稱以這段為準 -->
+    <script type="application/ld+json">
+      { "@context": "https://schema.org", "@type": "WebSite", "name": "HoloTCG 繁中", "alternateName": ["HoloTCG", "holotcgtw"], "url": "https://tetsunekko.github.io/holotcgtw/" }
+    </script>
     <!-- 載入中畫面（#root 裡的 .intro）。樣式寫在這裡，程式與 CSS 都沒載到時也能正常顯示；位置與配色比照 WelcomeModal，切換時才不會跳動 -->
     <style>
       .intro { height: 100%; overflow-y: auto; display: flex; padding: 16px; box-sizing: border-box; background: #100b1a; color: #a090b8; font: 13px/1.7 system-ui, "Microsoft JhengHei", "Noto Sans TC", sans-serif; }

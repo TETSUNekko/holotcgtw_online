@@ -2,6 +2,8 @@
 // 卡圖是「內容不變、換圖就換檔名」的資源，所以可以放心 cache-first；
 // 反過來如果連 app 本身也快取，改版後使用者會卡在舊版且很難清，不值得。
 const CACHE = "holotcg-cards-v1";
+// 檔名沒換、但卡圖換過的檔案：改這裡會讓瀏覽器更新 sw.js，啟用時只清掉這幾張舊快取
+const REPLACED = ["hPR/hBP04-074_P_02.webp", "hBP10-trans/hBP10-025.webp", "hBP10-trans/hBP10-076.webp"];
 const MAX_ENTRIES = 600;   // 約 600 張卡圖，手機端上限大概幾十 MB
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -11,6 +13,8 @@ self.addEventListener("activate", (e) => {
     // 換 CACHE 版本號就能讓舊快取整批失效
     const names = await caches.keys();
     await Promise.all(names.filter(n => n.startsWith("holotcg-cards-") && n !== CACHE).map(n => caches.delete(n)));
+    const cache = await caches.open(CACHE);
+    await Promise.all(REPLACED.map(f => cache.delete(new URL(`webpcards/${f}`, self.registration.scope).href)));
     await self.clients.claim();
   })());
 });

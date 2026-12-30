@@ -1,8 +1,13 @@
 # HoloTCG Online 維護備忘錄
 
-## 📌 目前進度（2026-12-24 整理）
+## 📌 目前進度（2026-12-30 整理）
 
-**今天上線的內容**（細節見後面各段）
+**2026-12-30 上線**
+- 篩選改成複選、[Deck Log 對照模式](#deck-log-對照模式2026-12-30)。
+- 卡片資料：隱藏 6 個不存在或重複的版本、顯示 8 張被合併的不同卡圖、修正 `hBP04-074_P_02`、補 `hBP01-070_P_03`、更新 hBP10-025／076 翻譯圖。
+- 網域首頁改成立即轉址到 `/holotcgtw/`。
+
+**2026-12-24 上線**（細節見後面各段）
 - 搜尋與分享：規則 Q&A 靜態頁 488 頁、主推環境靜態頁 27 頁、首頁簡介與標題、分享預覽圖、匯出圖網址列。
 - 牌組備份與還原（「我的牌組／備份」）。
 - 畫面：說明文字收合（標題旁的「!」）、移除 S 卡左下角的 S 標記、匯出圖換字體。
@@ -11,8 +16,9 @@
 - 版權聲明頁、總管與部門分工（[CLAUDE.md](CLAUDE.md)、`.claude/agents/`）。
 
 **接下來**
-- [ ] 確認第一次由排程觸發的自動部署成功（台灣時間每天早上約 7:40 的「大賽資料更新」之後）。
-- [ ] 上一項成功且新版上線滿一天後，依「改成私有 repo」段落執行。
+- [x] 排程觸發的自動部署：12/25～12/30 每天都成功。
+- [ ] R2 的 `cards/hPR/hBP04-074_P_02.png` 仍是舊的錯圖，要覆蓋（順便上傳 `hBP01-070_P_03.png`），否則匯出的牌組圖會用到錯圖。`fetch-r2-missing.cjs` 只找缺圖，找不出這種錯圖。
+- [ ] 前置條件已達成，可依「改成私有 repo」段落執行。
 - [ ] iPhone 實機測試備份檔的下載與還原（目前只用電腦版 Chrome 模擬手機測過）。
 - [ ] 開站視窗的更新紀錄（`cardsConfig.jsx`）由使用者補 12/24 的內容。
 - [ ] puppeteer 24 → 26、Docker 基底映像固定版本（要在 Linux 容器驗證）。
@@ -128,9 +134,9 @@ cd client && VITE_TOURNAMENT_BASE=http://localhost:5180/ npx vite
   1. 搜尋框＋「篩選」開關（有篩選時顯示數量）＋ ☰ 選單。
   2. 牌組工具：可左右滑動，「清空牌組」放在最後，避免誤按。
   3. 代碼輸入＋讀取。
-- 篩選 chips 平常收起來，點「篩選」才展開。
+- 「篩選」打開全螢幕面板（基本／彈數／標籤三個分頁），見「篩選條件 ↔ 網址參數」。
 - ☰ 選單（`PortalDropdown` 的 `alignEnd`，右緣對齊）放大賽牌組／環境分析／規則 Q&A／意見回饋／翻譯圖／©。
-- 桌機版跟手機版共用 `filterChips`／`toolButtons`／`codeInput` 這幾段 JSX，改按鈕時兩邊會一起變。
+- 桌機版跟手機版共用 `toolButtons`／`codeInput` 這幾段 JSX，改按鈕時兩邊會一起變。
 - 下拉選單限制在螢幕寬度內，太長的選項（彈數名稱）會用 … 截斷。
 - 返回：手機版沒有左側選單，所以環境分析（總覽頁）和規則 Q&A 的標題列有「← 回到組牌」（`onHome`，只在手機版傳入）。瀏覽器上一頁本來就可以用。
 - 卡片詳細資訊（[ZoomModal.jsx](client/src/components/DeckBuilder/ZoomModal.jsx)）顯示卡號、版本和收錄彈數。
@@ -195,7 +201,12 @@ S 稀有度是閃卡，但官方卡圖看不出來，所以用 [FoilOverlay.jsx]
 ## 🏠 網域首頁（Google 搜尋頭像）
 
 Google 搜尋的頭像與網站名稱只看網域首頁，不支援子目錄。所以另外建了 `TETSUNekko.github.io` repo，
-提供 `https://tetsunekko.github.io/` 首頁（頭像、WebSite 結構化資料、sitemap）。換頭像時，兩邊的 `favicon.png` 都要換。
+換頭像時，兩邊的 `favicon.png` 都要換。
+
+**2026-12-30 起首頁改成立即轉址**（0 秒 meta refresh＋canonical 指向 `/holotcgtw/`），避免 Google 同時列出兩個結果。
+- Google 把 0 秒 meta refresh 視為永久轉址。**不要改成 noindex，也不要刪掉該頁或 repo**，網站名稱與頭像要從網域首頁讀起，Search Console 驗證檔也在裡面。
+- WebSite 結構化資料移到主網站的 `client/index.html`。
+- Google 不正式支援子目錄的網站名稱。如果搜尋結果的名稱或頭像跑掉，還原該 repo 的 `index.html` 即可。
 
 ## 🔍 搜尋與分享曝光（2026-12-24）
 
@@ -850,14 +861,25 @@ name / tags / hp / searchKeywords 實際上不會被顯示**——它們只提�
 ## 組牌輔助功能（2026-08-18 新增）
 
 ### 篩選條件 ↔ 網址參數
-[DeckBuilder.jsx](client/src/components/DeckBuilder/DeckBuilder.jsx) 的 9 個篩選狀態會同步到網址：
-`?q=&type=&color=&grade=&series=&sub=&ver=&effect=&tag=`
-例：`holotcgtw.com/?series=hBP08&color=blue&grade=1st`
+2026-12-30 起全部可複選：同一組內是「或」，不同組之間是「且」。標籤可切換成「同時符合」（`tagall=1`）。
+- 邏輯在 [cardFilter.js](client/src/utils/cardFilter.js)（讀寫網址、比對），畫面在 [FilterPanel.jsx](client/src/components/FilterPanel.jsx)，狀態是 `DeckBuilder` 的單一 `filters`。
+- 網址：`?q=&type=&color=&grade=&series=&sub=&ver=&effect=&tag=`，多個值用逗號分隔，例 `?color=red,blue&ver=SR,UR`。舊的單一值網址仍可用。
+- 沒選的條件**不寫進網址**；用 `replaceState`，所以上一頁不會回到前一個查詢。
+- 新增篩選條件：加進 `FILTER_KEYS`、`cardMatcher` 和 `FilterPanel` 的選項。
+- 選項順序寫在 `FilterPanel.jsx`：稀有度 `VERSIONS`、所屬 `GROUP_TAGS`、特徵 `TRAIT_TAGS`。`allTags` 有、但沒排進順序的標籤會補在特徵最後。字數長的標籤一列放兩個（`WIDE_TAGS`）。
+- 版面原則：桌機和手機各分頁都不用捲動就看得到全部選項，按鈕等寬對齊。加選項後要看 360px 寬的手機。
 
-- 等於預設值的參數**不寫進網址**，網址保持乾淨
-- 用 `replaceState` 不是 `pushState`——搜尋框每打一個字都推歷史的話上一頁會按不完，
-  代價是**上一頁不會回到前一個查詢**
-- 新增篩選條件時要同時更新 `FILTER_DEFAULTS` 和寫回網址的那個 `useEffect`，兩邊都要加
+### 卡片列表的例外名單 [cardExceptions.js](client/src/utils/cardExceptions.js)
+列表由卡圖檔產生，「卡號＋版本」相同的只顯示一張（同圖復刻）。
+- `HIDDEN_KEYS`：不存在的版本或重複的圖，不顯示。**卡圖檔不能刪**，舊牌組和分享代碼還會用到。
+- `DISTINCT_KEYS`：檔名跟別彈撞名但卡圖不同，要各自顯示。新套組收錄同卡號、同稀有度但不同圖的卡時，加在這裡。
+
+### 換掉同檔名的卡圖或翻譯圖
+瀏覽器會永久快取卡圖。檔名不變只換內容時，把路徑加進 [sw.js](client/public/sw.js) 的 `REPLACED`，否則看過的人一直看到舊圖。卡圖還要一併更新 R2。
+
+### Deck Log 對照模式（2026-12-30）
+[DeckLogHelper.jsx](client/src/components/DeckBuilder/DeckLogHelper.jsx)：把牌組列成清單，讓使用者在官方 Deck Log 逐張輸入並打勾。進度存在 `localStorage` 的 `holotcg.decklogDone`，換牌組就重新開始。
+**不要做自動建立代碼**：Deck Log 使用規範（2026-11-24 修訂）禁止用工具、機器人自動操作。
 
 ### 起手機率 [OddsModal.jsx](client/src/components/DeckBuilder/OddsModal.jsx) + [odds.js](client/src/utils/odds.js)
 超幾何分布，純前端。**不要求牌組滿 50 張**（跟「起手測試」不同，那個要求剛好 50），
